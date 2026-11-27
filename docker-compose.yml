@@ -4,8 +4,8 @@ services:
   phonebook:
     build: .
     container_name: phonebook-app
-    ports:
-      - "80:80"
+#    ports:
+#       - "80:80"
     volumes:
       - ./data:/app/data
     restart: always

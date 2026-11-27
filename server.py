@@ -24,7 +24,7 @@ import webbrowser
 from flask import Flask, jsonify, request, send_from_directory, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
-app = Flask(__name__, static_folder='.')
+app = Flask(__name__, static_folder=None)
 app.config.update(
     MAX_CONTENT_LENGTH=10 * 1024 * 1024,  # 10 MB — защита от перегрузки
     SESSION_COOKIE_HTTPONLY=True,          # cookie недоступен из JS (XSS)
@@ -146,7 +146,7 @@ def _sanitize_history(raw, limit=200):
             'action': action,
             'time': str(h.get('time', ''))[:60],
         })
-    return entries[-limit:]
+    return entries[:limit]
 
 
 def _public_user(u):
@@ -243,6 +243,12 @@ def _require_role(*roles):
     user = session.get('user')
     if not user or user.get('role') not in roles:
         return None
+    with DATA_LOCK:
+        data = _load_db()
+        current = next((u for u in data['users'] if u['username'] == user.get('username')), None)
+    if not current or current['role'] != user.get('role'):
+        session.clear()
+        return None
     return user
 
 
@@ -267,7 +273,9 @@ def vendor_file(filename):
 
 @app.route('/api/login', methods=['POST'])
 def login():
-    body = request.get_json(silent=True) or {}
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify({'error': 'Ожидается JSON-объект'}), 400
     username = str(body.get('username', '')).strip()[:100]
     password = str(body.get('password', ''))[:200]
     if not username or not password:
@@ -323,7 +331,9 @@ def update_contacts():
     if not user:
         return jsonify({'error': 'Недостаточно прав (требуется роль редактор)'}), 403
 
-    body = request.get_json(silent=True) or {}
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify({'error': 'Ожидается JSON-объект'}), 400
     raw_contacts = body.get('contacts')
     if not isinstance(raw_contacts, list) or len(raw_contacts) > 10000:
         return jsonify({'error': 'Неверный формат контактов'}), 400
@@ -336,7 +346,6 @@ def update_contacts():
         if sc is None:
             continue
         if sc['id'] in seen_ids:  # дубликаты ID — перегенерируем
-            next_id = max(next_id, max(seen_ids) + 1) if seen_ids else next_id
             sc['id'] = next_id
             next_id += 1
         seen_ids.add(sc['id'])

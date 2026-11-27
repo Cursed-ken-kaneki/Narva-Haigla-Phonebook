@@ -91,6 +91,19 @@
             #contactsTableBody td:nth-child(2) { white-space: normal; min-width: 170px; }
             #btnDeleteAll { margin-left: 0; }
         }
+        @media print {
+            @page { margin: 12mm; }
+            body { background: #fff !important; color: #111 !important; font-size: 10pt; }
+            body > header, body > footer, main > div:first-child, #alphabetBar, .print-hidden, .write-allowed, #emptyState { display: none !important; }
+            main { display: block !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+            main .overflow-auto, main .overflow-hidden { overflow: visible !important; max-height: none !important; }
+            main table { width: 100% !important; border-collapse: collapse !important; font-size: 9pt !important; }
+            main thead { display: table-header-group; }
+            main tr { break-inside: avoid; }
+            main th, main td { display: table-cell !important; color: #111 !important; background: #fff !important; border: 1px solid #bbb !important; padding: 4px 6px !important; }
+            main th.write-allowed, main td.write-allowed { display: none !important; }
+            main td a { color: #111 !important; text-decoration: none !important; }
+        }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
     </style>
 </head>
@@ -176,6 +189,10 @@
                 </select>
 
                 <span id="resultCount" class="text-[11px] text-slate-400 font-medium hidden px-1"></span>
+                <span id="numberHealth" class="text-[11px] text-amber-700 dark:text-amber-300 px-1"></span>
+                <button type="button" id="missingNumbersFilterButton" onclick="toggleMissingNumbersFilter()" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200"><span id="txtMissingNumbersFilter">Показать без номера</span></button>
+                <button type="button" id="favoritesFilterButton" onclick="toggleFavoritesFilter()" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200"><span id="txtFavorites">Избранное</span></button>
+                <button type="button" id="btnPrintDirectory" onclick="printDirectory()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200"><span id="txtPrintDirectory">Печать списка</span></button>
             </div>
 
             <!-- Action Buttons -->
@@ -190,6 +207,12 @@
                     <i data-lucide="file-input"></i>
                     <span id="txtImport">Impordi Excel</span>
                     <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" onchange="handleFileSelect(event)" class="hidden">
+                </label>
+                <button type="button" id="btnDownloadBackup" onclick="downloadBackup()" class="admin-only hidden bg-slate-600 hover:bg-slate-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium">Резервная копия</button>
+                <button type="button" id="btnRestoreLastBackup" onclick="restoreLastBackup()" class="admin-only hidden bg-slate-600 hover:bg-slate-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium"><span id="txtRestoreLastBackup">Вернуть копию до импорта</span></button>
+                <label id="btnRestoreBackup" class="admin-only hidden bg-slate-600 hover:bg-slate-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+                    <span id="txtRestoreBackup">Восстановить копию</span>
+                    <input type="file" id="backupFileInput" accept=".json,application/json" onchange="handleBackupFile(event)" class="hidden">
                 </label>
 
                 <!-- HISTORY LOG BUTTON -->
@@ -232,7 +255,7 @@
                 <table class="w-full text-left border-collapse whitespace-nowrap">
                     <thead class="sticky top-0 z-20">
                         <tr class="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 font-semibold">
-                            <th class="py-2.5 px-3 w-12 bg-slate-50 dark:bg-slate-800 sticky-col-header cursor-pointer" onclick="sortBy('id')">Nr <span id="sort-id"></span></th>
+                            <th class="py-2.5 px-3 w-12 bg-slate-50 dark:bg-slate-800 sticky-col-header cursor-pointer" onclick="sortBy('id')" id="thId">Nr <span id="sort-id"></span></th>
                             <th class="py-2.5 px-3 bg-slate-50 dark:bg-slate-800 cursor-pointer" onclick="sortBy('name')" id="thName">Nimi (ФИО) <span id="sort-name"></span></th>
                             <th class="py-2.5 px-3 bg-slate-50 dark:bg-slate-800 cursor-pointer hidden sm:table-cell" onclick="sortBy('role')" id="thRole">Amet (Должность) <span id="sort-role"></span></th>
                             <th class="py-2.5 px-3 bg-slate-50 dark:bg-slate-800 cursor-pointer hidden sm:table-cell" onclick="sortBy('short')" id="thShort">Lühinr <span id="sort-short"></span></th>
@@ -281,6 +304,7 @@
                 <i data-lucide="triangle-alert" class="inline-block mr-1 align-text-bottom"></i>
                 <span id="importWarningText">Import asendab kõigid olemasolevad kontaktid uute andmetega. Praegu baasis: <b>0</b> kontakti, uuest Excelist: <b>0</b>. / Импорт заменит все контакты.</span>
             </div>
+            <div id="importValidationSummary" class="hidden mb-3 text-xs text-amber-700 dark:text-amber-300"></div>
             <div class="flex-1 overflow-auto max-h-[50vh] border rounded-xl mb-4 bg-slate-50 dark:bg-slate-800/50">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
@@ -448,11 +472,18 @@
     <script>
         let serverData = { users: [], contacts: [], history: [] };
         let currentUser = null;
-        let currentLang = 'et';
+        let currentLang = ['et', 'ru', 'en'].includes(localStorage.getItem('phonebook_lang')) ? localStorage.getItem('phonebook_lang') : 'et';
         let currentSortField = 'id';
         let sortAscending = true;
         let selectedLetter = '';
         let pendingImportContacts = [];
+        let favoritesOnly = false;
+        let missingNumbersOnly = false;
+        let favoriteIds = new Set();
+        try {
+            const savedFavorites = JSON.parse(localStorage.getItem('phonebook_favorites') || '[]');
+            if (Array.isArray(savedFavorites)) favoriteIds = new Set(savedFavorites.map(String));
+        } catch (e) { localStorage.removeItem('phonebook_favorites'); }
 
         // --- Suitsus: serveri seade, viimane uuendus, PDF-i kirjutis ---
         let serverOnline = false;
@@ -489,17 +520,16 @@
         // Serveri oleku näht: banner + jalus + automaatne uuesti proovimine
         function setServerStatus(online, msg) {
             serverOnline = !!online;
+            const t = translations[currentLang] || translations.et;
             const banner = document.getElementById('serverStatusBanner');
+            const statusText = document.getElementById('serverStatusText');
             const conn = document.getElementById('connStatus');
             if (banner) banner.classList.toggle('hidden', online);
-            if (!online && msg) {
-                const t = document.getElementById('serverStatusText');
-                if (t) t.textContent = msg;
-            }
+            if (!online && statusText) statusText.textContent = currentLang === 'et' && msg ? msg : t.serverOffline;
             if (conn) {
                 conn.innerHTML = online
-                    ? '<span class="inline-block w-2 h-2 rounded-full bg-slate-400"></span><span class="text-slate-500 dark:text-slate-400">Server aktiivne</span>'
-                    : '<span class="inline-block w-2 h-2 rounded-full bg-slate-500"></span><span class="text-slate-500 dark:text-slate-400">Server pole saadaval</span>';
+                    ? '<span class="inline-block w-2 h-2 rounded-full bg-slate-400"></span><span class="text-slate-500 dark:text-slate-400">' + esc(t.serverOnline) + '</span>'
+                    : '<span class="inline-block w-2 h-2 rounded-full bg-slate-500"></span><span class="text-slate-500 dark:text-slate-400">' + esc(t.serverOffline) + '</span>';
             }
         }
 
@@ -573,6 +603,7 @@
                 const cached = JSON.parse(localStorage.getItem('phonebook_cache') || 'null');
                 if (cached && Array.isArray(cached.contacts)) {
                     if (!cached.history) cached.history = [];
+                    cached.users = (cached.users || []).map(({ username, role }) => ({ username, role }));
                     serverData = cached;
                     unsynced = !!cached.unsynced;
                     lastUpdated = new Date().toLocaleString('et-EE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -587,7 +618,7 @@
                 localStorage.setItem('phonebook_cache', JSON.stringify({
                     contacts: serverData.contacts,
                     history: serverData.history,
-                    users: serverData.users,
+                    users: serverData.users.map(({ username, role }) => ({ username, role })),
                     unsynced: unsynced
                 }));
             } catch (e) { /* ignore */ }
@@ -647,6 +678,7 @@
                 if ((c.short && digitsOnly(c.short).includes(qd)) || (c.phone && digitsOnly(c.phone).includes(qd))) return true;
             }
             const nq = normalize(query);
+            if (!nq) return false;
             const fields = [c.name, c.role, c.short, c.phone, c.cabinet, c.department];
             return fields.some(f => f && String(f).length >= 2 && normalize(f).includes(nq));
         }
@@ -691,10 +723,10 @@
             et: {
                 title: "SA Narva Haigla Telefonikataloog",
                 subtitle: "Нарвская больница - Телефонный справочник",
-                thName: "Nimi (ФИО)",
-                thRole: "Amet (Должность)",
-                thShort: "Lühinr",
-                thPhone: "Linn / Telefon",
+                thName: "Nimi",
+                thRole: "Amet",
+                thShort: "Lühinumber",
+                thPhone: "Telefon",
                 thCabinet: "Kabinet",
                 thDept: "Osakond",
                 thActions: "Tegevused",
@@ -768,6 +800,103 @@
             }
         };
 
+        const extraTranslations = {
+            et: {
+                subtitle: "Narva Haigla – telefonikataloog",
+                retry: "Proovi uuesti", serverOnline: "Server aktiivne", serverOffline: "Server pole saadaval",
+                guest: "Külaline", viewing: "Vaatamine", viewer: "Vaatleja", editor: "Redaktor", adminRole: "Administraator",
+                historyTitle: "Muudatuste ajalugu", historyEmpty: "Ajalugu on tühi.",
+                favorites: "Lemmikud", allContacts: "Kõik kontaktid", printDirectory: "Prindi nimekiri",
+                copied: "Kopeeritud", copyFailed: "Kopeerimine ebaõnnestus.", copyNumber: "Kopeeri number", favorite: "Lisa lemmikutesse", removeFavorite: "Eemalda lemmikutest",
+                downloadBackup: "Varukoopia", restoreBackup: "Taasta koopia",
+                restoreLastBackup: "Taasta impordieelne koopia", noBackup: "Varukoopiat ei leitud.",
+                numberHealth: "Puudub lühinumber: {short}; telefon: {phone}",
+                showMissingNumbers: "Näita puuduva numbriga", showAllAfterNumberFilter: "Näita kõiki kontakte",
+                importIssues: "Hoiatused: nimeta {names}, korduvad numbrid {duplicates}; tühjad numbrid {missing}.",
+                backupConfirm: "Taastada varukoopiast {count} kontakti? Praegused kontaktid asendatakse.",
+                backupSaved: "Enne importi salvestati varukoopia.",
+                invalidBackup: "Varukoopia fail ei ole korrektne.", backupRestored: "Varukoopia taastatud.",
+                downloadIssues: "Laadi hoiatustega read alla", importIssueRow: "Rida {row}: {reason}",
+                issuesMissing: "puuduvad numbrid", issuesName: "puudub nimi", issuesDuplicate: "korduv number", backupStorageError: "Varukoopia salvestamine ebaõnnestus.",
+                emptySearchHint: "Proovi muuta otsingusõna või eemalda filtreid.", emptyDeptHint: "Selles osakonnas kontakte ei leitud.",
+                thId: "Nr", previewNumber: "Nr", previewName: "Nimi", previewRole: "Amet", previewShort: "Lühinr",
+                previewPhone: "Telefon", previewCabinet: "Kabinet", previewDepartment: "Osakond",
+                importWarning: "Import asendab kõik olemasolevad kontaktid. Baasis: {current}; Excelis: {incoming}.",
+                cancel: "Tühista", loginTitle: "Sisselogimine", username: "Kasutajanimi", password: "Parool",
+                loginFailed: "Vale kasutajanimi või parool!", serverError: "Serveri viga!", adminRequired: "Vajalik on administraatori konto!",
+                deleteAllTitle: "Kõigi kontaktide kustutamine", deleteAllDescription: "See tegevus on pöördumatu. Kõik kontaktid kustutatakse jäädavalt.",
+                contactAddTitle: "Lisa uus kontakt", contactEditTitle: "Muuda kontakti",
+                contactName: "Nimi", contactRole: "Amet", contactShort: "Lühinumber",
+                contactPhone: "Telefon", contactCabinet: "Kabinet", contactDepartment: "Osakond", save: "Salvesta",
+                usersTitle: "Kasutajate haldus", addNewUser: "Lisa uus kasutaja", addUser: "Lisa kasutaja",
+                userColumn: "Kasutaja", roleColumn: "Roll", actionsColumn: "Tegevused", fixedAccount: "Põhikonto",
+                edit: "Muuda", delete: "Kustuta"
+            },
+            ru: {
+                subtitle: "Телефонный справочник Нарвской больницы",
+                retry: "Повторить", serverOnline: "Сервер доступен", serverOffline: "Сервер недоступен",
+                guest: "Гость", viewing: "Просмотр", viewer: "Наблюдатель", editor: "Редактор", adminRole: "Администратор",
+                historyTitle: "История изменений", historyEmpty: "История пуста.",
+                favorites: "Избранное", allContacts: "Все контакты", printDirectory: "Печать списка",
+                copied: "Скопировано", copyFailed: "Не удалось скопировать номер.", copyNumber: "Копировать номер", favorite: "В избранное", removeFavorite: "Убрать из избранного",
+                downloadBackup: "Резервная копия", restoreBackup: "Восстановить копию",
+                restoreLastBackup: "Восстановить копию до импорта", noBackup: "Резервная копия не найдена.",
+                numberHealth: "Нет внутреннего номера: {short}; телефона: {phone}",
+                showMissingNumbers: "Показать без номера", showAllAfterNumberFilter: "Показать все контакты",
+                importIssues: "Предупреждения: без имени {names}, повторов номеров {duplicates}; пустых номеров {missing}.",
+                backupConfirm: "Восстановить из копии {count} контактов? Текущий список будет заменён.",
+                backupSaved: "Перед импортом создана резервная копия.",
+                invalidBackup: "Файл резервной копии повреждён.", backupRestored: "Резервная копия восстановлена.",
+                downloadIssues: "Скачать строки с предупреждениями", issuesMissing: "нет номеров",
+                issuesName: "нет имени", issuesDuplicate: "повтор номера", backupStorageError: "Не удалось сохранить резервную копию.",
+                emptySearchHint: "Измените поисковый запрос или снимите фильтры.", emptyDeptHint: "В этом отделении контакты не найдены.",
+                thId: "№", previewNumber: "№", previewName: "ФИО", previewRole: "Должность", previewShort: "Внутр. №",
+                previewPhone: "Телефон", previewCabinet: "Кабинет", previewDepartment: "Отделение",
+                importWarning: "Импорт заменит все контакты. В базе: {current}; в Excel: {incoming}.",
+                cancel: "Отмена", loginTitle: "Вход", username: "Логин", password: "Пароль",
+                loginFailed: "Неверный логин или пароль!", serverError: "Ошибка сервера!", adminRequired: "Требуется учётная запись администратора!",
+                deleteAllTitle: "Удаление всех контактов", deleteAllDescription: "Это действие необратимо. Все контакты будут удалены.",
+                contactAddTitle: "Добавить контакт", contactEditTitle: "Изменить контакт",
+                contactName: "ФИО", contactRole: "Должность", contactShort: "Внутренний номер",
+                contactPhone: "Телефон", contactCabinet: "Кабинет", contactDepartment: "Отделение", save: "Сохранить",
+                usersTitle: "Управление пользователями", addNewUser: "Добавить пользователя", addUser: "Добавить",
+                userColumn: "Пользователь", roleColumn: "Роль", actionsColumn: "Действия", fixedAccount: "Основная учётная запись",
+                edit: "Изменить", delete: "Удалить"
+            },
+            en: {
+                subtitle: "Narva Hospital Phone Directory",
+                retry: "Retry", serverOnline: "Server online", serverOffline: "Server unavailable",
+                guest: "Guest", viewing: "View only", viewer: "Viewer", editor: "Editor", adminRole: "Administrator",
+                historyTitle: "Change history", historyEmpty: "History is empty.",
+                favorites: "Favorites", allContacts: "All contacts", printDirectory: "Print list",
+                copied: "Copied", copyFailed: "Could not copy number.", copyNumber: "Copy number", favorite: "Add to favorites", removeFavorite: "Remove from favorites",
+                downloadBackup: "Backup", restoreBackup: "Restore backup",
+                restoreLastBackup: "Restore pre-import backup", noBackup: "No backup found.",
+                numberHealth: "Missing extensions: {short}; phone numbers: {phone}",
+                showMissingNumbers: "Show contacts missing a number", showAllAfterNumberFilter: "Show all contacts",
+                importIssues: "Warnings: no name {names}, duplicate numbers {duplicates}; empty numbers {missing}.",
+                backupConfirm: "Restore {count} contacts from backup? The current list will be replaced.",
+                backupSaved: "A backup was saved before import.",
+                invalidBackup: "The backup file is invalid.", backupRestored: "Backup restored.",
+                downloadIssues: "Download warning rows", issuesMissing: "missing numbers",
+                issuesName: "missing name", issuesDuplicate: "duplicate number", backupStorageError: "Could not save the backup.",
+                emptySearchHint: "Change the search query or clear the filters.", emptyDeptHint: "No contacts found in this department.",
+                thId: "No.", previewNumber: "No.", previewName: "Name", previewRole: "Position", previewShort: "Ext.",
+                previewPhone: "Phone", previewCabinet: "Room", previewDepartment: "Department",
+                importWarning: "Import replaces all existing contacts. In directory: {current}; in Excel: {incoming}.",
+                cancel: "Cancel", loginTitle: "Sign in", username: "Username", password: "Password",
+                loginFailed: "Incorrect username or password!", serverError: "Server error!", adminRequired: "Administrator account required!",
+                deleteAllTitle: "Delete all contacts", deleteAllDescription: "This action cannot be undone. All contacts will be permanently deleted.",
+                contactAddTitle: "Add contact", contactEditTitle: "Edit contact",
+                contactName: "Name", contactRole: "Position", contactShort: "Extension",
+                contactPhone: "Phone", contactCabinet: "Room", contactDepartment: "Department", save: "Save",
+                usersTitle: "User management", addNewUser: "Add user", addUser: "Add user",
+                userColumn: "User", roleColumn: "Role", actionsColumn: "Actions", fixedAccount: "Primary account",
+                edit: "Edit", delete: "Delete"
+            }
+        };
+        Object.keys(extraTranslations).forEach(lang => Object.assign(translations[lang], extraTranslations[lang]));
+
         if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
             document.getElementById('themeBtn').innerText = '<i data-lucide="sun" class="lucide"></i>';
@@ -796,38 +925,76 @@
         }
 
         function setLang(lang) {
+            if (!translations[lang]) lang = 'et';
             currentLang = lang;
+            localStorage.setItem('phonebook_lang', lang);
             document.documentElement.lang = lang;
             ['et', 'ru', 'en'].forEach(l => {
                 const btn = document.getElementById('lang-' + l);
                 btn.className = l === lang ? "px-2 py-1 font-medium rounded-md transition bg-white/90 text-slate-800" : "px-2 py-1 font-medium rounded-md transition text-white/70 hover:text-white";
             });
             const t = translations[currentLang];
-            document.getElementById('headerTitle').innerText = t.title;
-            document.getElementById('headerSubtitle').innerText = t.subtitle;
-            document.getElementById('thName').innerHTML = esc(t.thName) + ' <span id="sort-name"></span>';
-            document.getElementById('thRole').innerHTML = esc(t.thRole) + ' <span id="sort-role"></span>';
-            document.getElementById('thShort').innerHTML = esc(t.thShort) + ' <span id="sort-short"></span>';
-            document.getElementById('thPhone').innerHTML = esc(t.thPhone) + ' <span id="sort-phone"></span>';
-            document.getElementById('thCabinet').innerHTML = esc(t.thCabinet) + ' <span id="sort-cabinet"></span>';
-            document.getElementById('thDept').innerHTML = esc(t.thDept) + ' <span id="sort-department"></span>';
-            document.getElementById('thActions').innerText = t.thActions;
-            document.getElementById('txtNoData').innerText = t.noData;
-            document.getElementById('txtAddContact').innerText = t.addContact;
-            document.getElementById('txtImport').innerText = t.importExcel;
-            document.getElementById('txtHistory').innerText = t.history;
-            document.getElementById('txtDeleteAll').innerText = t.deleteAll;
-            document.getElementById('txtUsers').innerText = t.users;
-            document.getElementById('txtLogin').innerText = t.login;
-            document.getElementById('txtLogout').innerText = t.logout;
-            document.getElementById('optAllDepts').innerText = t.allDepts;
-            document.getElementById('btnAllLetters').innerText = t.allLetters;
+            const labels = {
+                headerTitle: t.title, headerSubtitle: t.subtitle,
+                thId: t.thId, thActions: t.thActions,
+                txtNoData: t.noData, txtAddContact: t.addContact, txtImport: t.importExcel,
+                txtHistory: t.history, txtDeleteAll: t.deleteAll, txtUsers: t.users,
+                txtLogin: t.login, txtLogout: t.logout, optAllDepts: t.allDepts,
+                btnAllLetters: t.allLetters, footerText: t.footer,
+                previewTitle: t.previewTitle, previewSubtitle: t.previewSubtitle,
+                btnConfirmPreview: t.confirmPreview, btnCancelPreview: t.cancel,
+                txtFavorites: favoritesOnly ? t.allContacts : t.favorites,
+                txtMissingNumbersFilter: missingNumbersOnly ? t.showAllAfterNumberFilter : t.showMissingNumbers,
+                txtPrintDirectory: t.printDirectory, btnDownloadBackup: t.downloadBackup,
+                txtRestoreBackup: t.restoreBackup, txtRestoreLastBackup: t.restoreLastBackup,
+                btnLoginAction: t.login, retryText: t.retry, historyModalTitle: t.historyTitle,
+                modalLoginTitle: t.loginTitle, lblUser: t.username, lblPass: t.password,
+                delAllTitle: t.deleteAllTitle, delAllDesc: t.deleteAllDescription,
+                btnCancelDel: t.cancel, btnConfirmDel: t.deleteAll,
+                modalTitle: document.getElementById('contactId').value ? t.contactEditTitle : t.contactAddTitle,
+                lblContactName: t.contactName, lblContactRole: t.contactRole,
+                lblContactShort: t.contactShort, lblContactPhone: t.contactPhone,
+                lblContactCab: t.contactCabinet, lblContactDept: t.contactDepartment,
+                btnCancelContact: t.cancel, btnSaveContact: t.save,
+                usersModalTitle: t.usersTitle, lblNewUserTitle: t.addNewUser,
+                btnAddUserAction: t.addUser, thUserCol: t.userColumn,
+                thRoleCol: t.roleColumn, thActionsCol: t.actionsColumn,
+                roleViewer: t.viewer, roleEditor: t.editor, roleAdmin: t.adminRole
+            };
+            Object.entries(labels).forEach(([id, value]) => {
+                const el = document.getElementById(id);
+                if (el && value) el.textContent = value;
+            });
+            [['thId', 'thId', 'id'], ['thName', 'thName', 'name'], ['thRole', 'thRole', 'role'], ['thShort', 'thShort', 'short'],
+                ['thPhone', 'thPhone', 'phone'], ['thCabinet', 'thCabinet', 'cabinet'], ['thDept', 'thDept', 'department']]
+                .forEach(([id, key, sortKey]) => {
+                    document.getElementById(id).innerHTML = esc(t[key]) + ' <span id="sort-' + sortKey + '"></span>';
+                });
+            const sortIndicator = document.getElementById('sort-' + currentSortField);
+            if (sortIndicator) sortIndicator.innerHTML = sortAscending
+                ? '<i data-lucide="chevron-up" class="lucide text-[10px]"></i>'
+                : '<i data-lucide="chevron-down" class="lucide text-[10px]"></i>';
+            if (window.lucide) lucide.createIcons();
             document.getElementById('searchInput').placeholder = t.searchPlaceholder;
-            document.getElementById('footerText').innerText = t.footer;
-            document.getElementById('previewTitle').innerText = t.previewTitle;
-            document.getElementById('previewSubtitle').innerText = t.previewSubtitle;
-            document.getElementById('btnConfirmPreview').innerText = t.confirmPreview;
+            document.querySelectorAll('#importPreviewModal thead th').forEach((th, i) => {
+                th.textContent = [t.previewNumber, t.previewName, t.previewRole, t.previewShort, t.previewPhone, t.previewCabinet, t.previewDepartment][i] || th.textContent;
+            });
+            const warning = document.getElementById('importWarningText');
+            if (warning) warning.innerHTML = t.importWarning
+                .replace('{current}', '<b>' + serverData.contacts.length + '</b>')
+                .replace('{incoming}', '<b>' + pendingImportContacts.length + '</b>');
+            const loginError = document.getElementById('loginError');
+            if (loginError) loginError.textContent = t.loginFailed;
+            const deleteError = document.getElementById('deleteAllError');
+            if (deleteError) deleteError.textContent = t.adminRequired;
+            updateAuthUI();
+            setServerStatus(serverOnline);
+            buildAlphabetBar();
+            populateDepartmentsDropdown();
             renderTable();
+            if (!document.getElementById('historyModal').classList.contains('hidden')) openHistoryModal();
+            if (!document.getElementById('usersModal').classList.contains('hidden')) renderUsersTable();
+            if (!document.getElementById('importPreviewModal').classList.contains('hidden') && pendingImportContacts.length) showImportPreviewModal(pendingImportContacts);
         }
 
         async function saveContactsToServer() {
@@ -861,8 +1028,13 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(serverData.users)
-            });
+            }).catch(() => null);
+            if (!res) return { ok: false, error: 'Server unavailable' };
             const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+                serverData.users = serverData.users.map(({ username, role }) => ({ username, role }));
+                saveLocalCache();
+            }
             return { ok: res.ok, error: data.error };
         }
 
@@ -918,8 +1090,7 @@
                     currentUser = { username: v.username, role: v.role };
                 }
             } catch (e) { /* server offline — külalisrežiim */ }
-            updateAuthUI();
-            renderTable();
+            setLang(currentLang);
             if (window.lucide) lucide.createIcons();
 
             document.getElementById('loginPass').addEventListener('keypress', function(e) { if (e.key === 'Enter') performLogin(); });
@@ -947,6 +1118,7 @@
         }
 
         function updateAuthUI() {
+            const t = translations[currentLang] || translations.et;
             const btnLogin = document.getElementById('btnLogin');
             const btnLogout = document.getElementById('btnLogout');
             const nameEl = document.getElementById('currentUserName');
@@ -956,12 +1128,12 @@
                 btnLogin.classList.add('hidden');
                 btnLogout.classList.remove('hidden');
                 nameEl.innerText = currentUser.username;
-                roleEl.innerText = currentUser.role === 'admin' ? 'Admin' : (currentUser.role === 'editor' ? 'Redaktor' : 'Vaatleja');
+                roleEl.innerText = currentUser.role === 'admin' ? t.adminRole : (currentUser.role === 'editor' ? t.editor : t.viewer);
             } else {
                 btnLogin.classList.remove('hidden');
                 btnLogout.classList.add('hidden');
-                nameEl.innerText = "Külaline";
-                roleEl.innerText = "Vaatamine";
+                nameEl.innerText = t.guest;
+                roleEl.innerText = t.viewing;
             }
 
             const canWrite = currentUser && (currentUser.role === 'admin' || currentUser.role === 'editor');
@@ -988,7 +1160,7 @@
                 });
                 const data = await res.json().catch(() => ({}));
                 if (!res.ok) {
-                    errEl.textContent = data.error || 'Vale kasutajanimi või parool!';
+                    errEl.textContent = translations[currentLang].loginFailed;
                     errEl.classList.remove('hidden');
                     return;
                 }
@@ -1023,7 +1195,7 @@
             const errEl = document.getElementById('deleteAllError');
             errEl.classList.add('hidden');
             if (!currentUser || currentUser.role !== 'admin') {
-                errEl.textContent = 'Vajalik on admini konto!';
+                errEl.textContent = translations[currentLang].adminRequired;
                 errEl.classList.remove('hidden');
                 return;
             }
@@ -1043,7 +1215,7 @@
             const container = document.getElementById('historyListContainer');
             container.innerHTML = '';
             if (!serverData.history || serverData.history.length === 0) {
-                container.innerHTML = '<p class="text-center text-slate-400 py-8">Ajalugu on tühi.</p>';
+                container.innerHTML = '<p class="text-center text-slate-400 py-8">' + esc(translations[currentLang].historyEmpty) + '</p>';
             } else {
                 serverData.history.forEach(h => {
                     const div = document.createElement('div');
@@ -1083,17 +1255,100 @@
             return escaped.replace(regex, '<mark>$1</mark>');
         }
 
+        function toggleFavorite(id) {
+            const key = String(id);
+            if (favoriteIds.has(key)) favoriteIds.delete(key); else favoriteIds.add(key);
+            localStorage.setItem('phonebook_favorites', JSON.stringify([...favoriteIds]));
+            renderTable();
+        }
+
+        function toggleFavoritesFilter() {
+            favoritesOnly = !favoritesOnly;
+            const button = document.getElementById('favoritesFilterButton');
+            button.setAttribute('aria-pressed', String(favoritesOnly));
+            button.classList.toggle('bg-amber-100', favoritesOnly);
+            button.classList.toggle('dark:bg-amber-900', favoritesOnly);
+            const label = document.getElementById('txtFavorites');
+            if (label) label.textContent = favoritesOnly ? translations[currentLang].allContacts : translations[currentLang].favorites;
+            renderTable();
+        }
+
+        function toggleMissingNumbersFilter() {
+            missingNumbersOnly = !missingNumbersOnly;
+            const button = document.getElementById('missingNumbersFilterButton');
+            button.setAttribute('aria-pressed', String(missingNumbersOnly));
+            button.classList.toggle('bg-amber-100', missingNumbersOnly);
+            button.classList.toggle('dark:bg-amber-900', missingNumbersOnly);
+            const label = document.getElementById('txtMissingNumbersFilter');
+            if (label) label.textContent = missingNumbersOnly
+                ? translations[currentLang].showAllAfterNumberFilter
+                : translations[currentLang].showMissingNumbers;
+            renderTable();
+        }
+
+        function toTelUri(value) {
+            const raw = String(value || '').trim();
+            const digits = raw.replace(/\D/g, '');
+            if (!digits) return '';
+            return 'tel:' + (raw.startsWith('+') ? '+' : '') + digits;
+        }
+
+        async function copyValue(value) {
+            if (!value) return;
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(String(value));
+                } else {
+                    const field = document.createElement('textarea');
+                    field.value = String(value);
+                    field.setAttribute('readonly', '');
+                    field.style.position = 'fixed';
+                    field.style.left = '-9999px';
+                    field.style.top = '0';
+                    document.body.appendChild(field);
+                    field.focus();
+                    field.select();
+                    field.setSelectionRange(0, field.value.length);
+                    const copied = document.execCommand('copy');
+                    field.remove();
+                    if (!copied) throw new Error('Clipboard unavailable');
+                }
+                toast(translations[currentLang].copied);
+            } catch (e) {
+                toast(translations[currentLang].copyFailed, 'error');
+            }
+        }
+
+        function printDirectory() { window.print(); }
+
+        function downloadBackup() {
+            const backup = { version: 1, exportedAt: new Date().toISOString(), contacts: serverData.contacts, history: serverData.history || [] };
+            const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'narva-phonebook-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        async function restoreLastBackup() {
+            const raw = localStorage.getItem('phonebook_backup_v1');
+            if (!raw) { toast(translations[currentLang].noBackup, 'warning'); return; }
+            try { await restoreContactsFromBackup(JSON.parse(raw)); }
+            catch (e) { toast(translations[currentLang].invalidBackup, 'error'); }
+        }
+
         function getFilteredContacts() {
             const query = document.getElementById('searchInput').value.toLowerCase().trim();
             const selectedDept = document.getElementById('departmentFilter').value;
 
-            let list = [...serverData.contacts];
-
-            list = list.filter(c => {
+            let list = serverData.contacts.filter(c => {
                 const matchesQuery = matchSearch(c, query);
                 const matchesDept = !selectedDept || c.department === selectedDept;
                 const matchesLetter = !selectedLetter || (c.name && c.name.toUpperCase().startsWith(selectedLetter));
-                return matchesQuery && matchesDept && matchesLetter;
+                const matchesFavorite = !favoritesOnly || favoriteIds.has(String(c.id));
+                const matchesMissingNumbers = !missingNumbersOnly || !toTelUri(c.short) || !toTelUri(c.phone);
+                return matchesQuery && matchesDept && matchesLetter && matchesFavorite && matchesMissingNumbers;
             });
 
             // Sorting
@@ -1133,13 +1388,19 @@
                 countEl.classList.remove('hidden');
             }
 
+            const missingShort = serverData.contacts.filter(c => !toTelUri(c.short)).length;
+            const missingPhone = serverData.contacts.filter(c => !toTelUri(c.phone)).length;
+            const health = document.getElementById('numberHealth');
+            if (health) health.textContent = translations[currentLang].numberHealth
+                .replace('{short}', missingShort).replace('{phone}', missingPhone);
+
             if (filtered.length === 0) {
                 emptyState.classList.remove('hidden');
                 const hint = document.getElementById('emptyHint');
                 if (hint) {
                     hint.textContent = query
-                        ? 'Proovi muuta otsingusõna või kuumeta filtreid. / Попробуйте изменить запрос.'
-                        : 'Selle osakonna kontakte ei leitud. / В этом отделе нет контактов.';
+                        ? translations[currentLang].emptySearchHint
+                        : translations[currentLang].emptyDeptHint;
                 }
                 return;
             } else {
@@ -1156,15 +1417,15 @@
                 if (canWrite) {
                     actionsHTML = `
                         <td class="py-2 px-3 text-center space-x-1.5 write-allowed whitespace-nowrap">
-                            <button type="button" onclick="editContact(${c.id})" class="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 transition" title="Muuda"><i data-lucide="pencil" class="lucide"></i></button>
-                            <button type="button" onclick="deleteContact(${c.id})" class="text-slate-500 hover:text-slate-800 dark:text-slate-500 dark:hover:text-slate-300 transition" title="Kustuta"><i data-lucide="trash-2" class="lucide"></i></button>
+                            <button type="button" onclick="editContact(${c.id})" class="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 transition" title="${translations[currentLang].edit}"><i data-lucide="pencil" class="lucide"></i></button>
+                            <button type="button" onclick="deleteContact(${c.id})" class="text-slate-500 hover:text-slate-800 dark:text-slate-500 dark:hover:text-slate-300 transition" title="${translations[currentLang].delete}"><i data-lucide="trash-2" class="lucide"></i></button>
                         </td>
                     `;
                 }
 
                 const initial = c.name ? c.name.charAt(0).toUpperCase() : '?';
-                const safeShort = String(c.short || '').replace(/[^0-9+]/g, '');
-                const shortHTML = c.short ? `<a href="tel:${safeShort}" class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 inline-flex items-center gap-1"><i data-lucide="phone" class="lucide"></i> ${highlightText(c.short, query)}</a>` : '-';
+                const shortTel = toTelUri(c.short);
+                const shortHTML = shortTel ? `<a href="${shortTel}" class="cursor-pointer bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 inline-flex items-center gap-1"><i data-lucide="phone" class="lucide"></i> ${highlightText(c.short, query)}</a> <button type="button" class="print-hidden text-slate-400 hover:text-teal-700" title="${translations[currentLang].copyNumber}" data-copy-value="${esc(c.short)}" onclick="copyValue(this.dataset.copyValue)">⧉</button>` : '-';
                 const rowNum = idx + 1;
 
                 tr.innerHTML = `
@@ -1175,13 +1436,14 @@
                                 ${esc(initial)}
                             </div>
                             <span>${highlightText(c.name || '-', query)}</span>
+                            <button type="button" onclick="toggleFavorite(${Number(c.id)})" title="${favoriteIds.has(String(c.id)) ? translations[currentLang].removeFavorite : translations[currentLang].favorite}" aria-label="${favoriteIds.has(String(c.id)) ? translations[currentLang].removeFavorite : translations[currentLang].favorite}" class="print-hidden text-amber-500">${favoriteIds.has(String(c.id)) ? '★' : '☆'}</button>
                         </div>
                     </td>
                     <td class="py-2 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap hidden sm:table-cell">${highlightText(c.role || '—', query)}</td>
                     <td class="py-2 px-3 font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap hidden sm:table-cell">
                         ${shortHTML}
                     </td>
-                    <td class="py-2 px-3 font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap">${c.phone ? `<a href="tel:${String(c.phone).replace(/[^0-9+]/g, '')}">${highlightText(c.phone, query)}</a>` : '—'}</td>
+                    <td class="py-2 px-3 font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap">${toTelUri(c.phone) ? `<a href="${toTelUri(c.phone)}" class="cursor-pointer hover:underline">${highlightText(c.phone, query)}</a> <button type="button" class="print-hidden text-slate-400 hover:text-teal-700" title="${translations[currentLang].copyNumber}" data-copy-value="${esc(c.phone)}" onclick="copyValue(this.dataset.copyValue)">⧉</button>` : '—'}</td>
                     <td class="py-2 px-3 text-slate-600 dark:text-slate-400 whitespace-nowrap hidden sm:table-cell">${c.cabinet ? '<span class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">' + highlightText(c.cabinet, query) + '</span>' : '-'}</td>
                     <td class="py-2 px-3 whitespace-nowrap hidden sm:table-cell"><span class="text-slate-600 dark:text-slate-400">${highlightText(c.department || '-', query)}</span></td>
                     ${canWrite ? actionsHTML : ''}
@@ -1194,7 +1456,7 @@
         function openContactModal(id = null) {
             document.getElementById('contactModal').classList.remove('hidden');
             if (id) {
-                document.getElementById('modalTitle').innerText = "Muuda kontakti";
+                document.getElementById('modalTitle').innerText = translations[currentLang].contactEditTitle;
                 const c = serverData.contacts.find(item => Number(item.id) === Number(id));
                 document.getElementById('contactId').value = c.id;
                 document.getElementById('cName').value = c.name || '';
@@ -1204,7 +1466,7 @@
                 document.getElementById('cCab').value = c.cabinet || '';
                 document.getElementById('cDept').value = c.department || '';
             } else {
-                document.getElementById('modalTitle').innerText = "Lisa uus kontakt";
+                document.getElementById('modalTitle').innerText = translations[currentLang].contactAddTitle;
                 document.getElementById('contactId').value = '';
                 document.getElementById('cName').value = '';
                 document.getElementById('cRole').value = '';
@@ -1292,64 +1554,156 @@
             }
         }
 
+        const IMPORT_ROLE_PREFIXES = [
+            "Kommunikatsiooni- ja turundusspetsialist", "Isikukaitse andmete spetsialist",
+            "Majandusteenistuse peaspetsialist", "Personaliteenistuse juhataja",
+            "Naistekliiniku naistenõuandla", "Ämmaemandusjuhi k.t.", "Töötervishoiuarst",
+            "Pearaamatupidaja, finansiosakonna juhataja", "Kvaliteedispetsialisti",
+            "Õenduskvaliteedi juht", "Patsiendikogemuse juht", "Kirurg-kuraator",
+            "Naistekliiniku juhataja", "Laboriosakonna juhataja", "Puhastusteenistuse juht",
+            "Vastutav operatsiooniõde", "Vastutav raamatupidaja", "Vastutav õde",
+            "Töökeskkonna spetsialist", "Diieti -ja toitumise spetsialist",
+            "Infektsioonikontrolli arst", "Köögiplooki juhataja", "Arst-konsultant",
+            "Vanem med.laborant", "Apteegi juhataja proviisor", "Majandusala juhataja",
+            "Majandusala juht", "Sotsiaaltöötaja", "Taastusravi arst", "Spordiarst",
+            "Lastearstide amb.vastuvõtt", "Otorinolarüngoloog", "Dermatoveneroloog",
+            "Gastroenteroloog", "Endokrinoloog", "Kardioloog", "Nefroloog",
+            "Psühhiaater", "Üldkirurg", "Valveanestesioloog", "Anestesioloog",
+            "Triaažiõde", "Lasteõde", "Valve õde", "Valveõde", "Valvearst",
+            "Vanem radioloogiatehnik", "Vanemradioloogiatehnik", "Günekoloog",
+            "Gynekoloog", "Uroloog", "Uroolog", "Radioloog", "Ortopeed",
+            "Kantselei juhataja", "Kantselei sekretär", "Amb.vastuvõtt",
+            "Kvaliteedispetsialist", "Personalispetsialist", "Vanemfüsioterapeut",
+            "vanemfüsioterapeut", "Füsioterapeut", "füsioterapeut", "Massaažikabinet",
+            "Psühholoog", "Psüholoog", "Vanemõde", "Sekretär", "Sekretar",
+            "Ämmaemand", "ämmaemand", "Perenaine", "Juhatuse liige", "Ülemarst",
+            "Ülemõde", "Jurist", "IT insener", "IT-spetsialistid", "IT spetsialistid",
+            "IT spetsialist", "Ehituse spetsialist", "Juhataja", "Arst", "Õmbleja",
+            "Juuksur", "Meister", "Dispetšer", "Valvemehaanik", "Autojuhid",
+            "Medtehnik", "Med.statistika", "Maalrid", "Puusepp",
+            "Hapnikuseadmete spetsialist", "Raamatupidaja", "Vanemökonomist",
+            "vanemökonomist", "Med.laborant", "Raviteenuste operaatorid",
+            "Kiirabiosakonna", "Logopeed"
+        ].sort((a, b) => b.length - a.length);
+        const IMPORT_ROLE_SUFFIXES = [
+            "kirurg-endoskopist", "vanemradioloogiatehnik", "AIEK juhataja",
+            "nakkushaiguste osakonna koordinaator"
+        ].sort((a, b) => b.length - a.length);
+
         function extractCabinetAndRole(text) {
             if (!text) return { name: "", role: "", cabinet: "" };
-            
-            let cleanText = text.trim();
-            let cabinetParts = [];
 
-            const kabMatch = cleanText.match(/(kab\.?\s*\d+[a-zA-Z]*|kabinet\.?\s*\d+[a-zA-Z]*|nr\.?\s*\d+[a-zA-Z]*)/i);
-            if (kabMatch) {
-                cabinetParts.push(kabMatch[1].trim());
-                cleanText = cleanText.replace(kabMatch[0], "").trim();
+            let cleanText = String(text).replace(/\s+/g, " ").trim();
+            let embeddedShort = "";
+            let embeddedPhone = "";
+            const shortMatch = cleanText.match(/\((\d{2,6})\)/);
+            if (shortMatch) {
+                const afterShort = cleanText.slice(shortMatch.index + shortMatch[0].length);
+                const phoneMatch = afterShort.match(/^\s*([+\d][\d\s().-]{4,}\d)/);
+                if (phoneMatch && phoneMatch[1].replace(/\D/g, "").length >= 6) {
+                    embeddedShort = shortMatch[1];
+                    embeddedPhone = phoneMatch[1].trim();
+                    cleanText = cleanText.slice(0, shortMatch.index) +
+                        " " + afterShort.slice(phoneMatch[0].length);
+                } else {
+                    embeddedShort = shortMatch[1];
+                    cleanText = cleanText.replace(shortMatch[0], " ");
+                }
             }
-
-            const locMatch = cleanText.match(/(Vestervalli\s*\d+|Haigla\s*\d+|1\s*korrus)/i);
-            if (locMatch) {
-                cabinetParts.push(locMatch[1].trim());
-                cleanText = cleanText.replace(locMatch[0], "").trim();
-            }
-
-            cleanText = cleanText.replace(/^[,\s\-\–]+|[,\s\-\–]+$/g, "").trim();
-
-            let hasDr = false;
-            if (/\bdr\.?\s*/i.test(cleanText)) {
-                hasDr = true;
-                cleanText = cleanText.replace(/\bdr\.?\s*/gi, "").trim();
-            }
-
-            const knownRoles = [
-                "Juhatuse liige", "Ülemarst", "Ülemõde", "Õenduskvaliteedi juht", 
-                "Patsiendikogemuse juht", "Jurist", "IT insener", "IT-spetsialistid", "IT spetsialistid", "IT spetsialist",
-                "Isikukaitse andmete spetsialist", "Ehituse spetsialist", "Kantselei sekretär",
-                "Naistekliiniku juhataja", "Ämmaemandusjuhi k.t.", "Sekretär", "ämmaemand", "Gynekoloog", "Günekoloog",
-                "Kommunikatsiooni- ja turundusspetsialist", "Kantselei juhataja", "Kvaliteedispetsialist",
-                "Personaliteenistuse juhataja", "Personalispetsialist", "Majandusteenistuse peaspetsialist",
-                "Puhastusteenistuse juht", "Infektsioonikontrolli arst", "Vastutav õde", "Juhataja",
-                "Laboriosakonna juhataja", "Arst-konsultant", "Arst", "Vanem med.laborant", "vanemfüsioterapeut",
-                "füsioterapeut", "Kiirabiosakonna", "Õmbleja", "Juuksur", "Köögiplooki juhataja", "Diieti -ja toitumise spetsialist",
-                "Meister", "Dispetšer", "Valvemehaanik", "Autojuhid", "Vanemõde"
+            const cabinetParts = [];
+            const detailPatterns = [
+                /(kab\.?\s*\d+[a-zA-Z]*)/i, /(kabinet\.?\s*\d+[a-zA-Z]*)/i,
+                /(nr\.?\s*\d+[a-zA-Z]*)/i, /(Vestervalli\s*\d+)/i,
+                /(Haigla\s*\d+)/i, /(\d+\s*korrus)/i
             ];
+            detailPatterns.forEach(pattern => {
+                const match = cleanText.match(pattern);
+                if (match) {
+                    cabinetParts.push(match[1].trim());
+                    cleanText = cleanText.replace(match[0], " ").replace(/\s+/g, " ").trim();
+                }
+            });
+            cleanText = cleanText.replace(/\(\s*\)/g, " ")
+                .replace(/^[,\s\-–]+|[,\s\-–]+$/g, "").trim();
+
+            const hasDr = /\bdr\.?\s*/i.test(cleanText);
+            cleanText = cleanText.replace(/\bdr\.?\s*/gi, "").replace(/\s+/g, " ").trim();
 
             let role = "";
             let name = cleanText;
-
-            for (let r of knownRoles.sort((a, b) => b.length - a.length)) {
-                if (cleanText.toLowerCase().startsWith(r.toLowerCase())) {
-                    role = r;
-                    name = cleanText.substring(r.length).trim();
-                    break;
-                }
-            }
-
-            if (!role && hasDr) {
+            const rolePrefix = IMPORT_ROLE_PREFIXES.find(r =>
+                cleanText.toLocaleLowerCase().startsWith(r.toLocaleLowerCase()) &&
+                (cleanText.length === r.length || /[\s,.;:\-–]/.test(cleanText[r.length]))
+            );
+            if (rolePrefix) {
+                role = rolePrefix;
+                name = cleanText.slice(rolePrefix.length).replace(/^[,\s\-–]+/, "").trim();
+            } else if (hasDr) {
                 role = "Arst";
             }
 
-            name = name.replace(/^[,\s\-\–]+|[,\s\-\–]+$/g, "").trim();
-            const cabinet = cabinetParts.join(", ");
+            const roleSuffix = IMPORT_ROLE_SUFFIXES.find(r => {
+                const index = name.toLocaleLowerCase().lastIndexOf(r.toLocaleLowerCase());
+                return index > 0 && /^[,\s\-–]+$/.test(name.slice(index - 1, index));
+            });
+            if (roleSuffix) {
+                const index = name.toLocaleLowerCase().lastIndexOf(roleSuffix.toLocaleLowerCase());
+                name = name.slice(0, index).replace(/[,\s\-–]+$/, "").trim();
+                role = role ? role + ", " + roleSuffix : roleSuffix;
+            }
 
-            return { name: name || cleanText, role: role, cabinet: cabinet };
+            name = name.replace(/^[,\s\-–]+|[,\s\-–]+$/g, "").trim();
+            return {
+                name: name || (role ? "" : cleanText),
+                role,
+                cabinet: cabinetParts.join(", "),
+                short: embeddedShort,
+                phone: embeddedPhone
+            };
+        }
+
+        async function restoreContactsFromBackup(payload) {
+            const contacts = Array.isArray(payload) ? payload : payload && payload.contacts;
+            if (!Array.isArray(contacts) || contacts.some(c => !c || typeof c !== 'object')) {
+                toast(translations[currentLang].invalidBackup, 'error');
+                return;
+            }
+            if (!confirm(translations[currentLang].backupConfirm.replace('{count}', contacts.length))) return;
+            const oldContacts = serverData.contacts;
+            const oldHistory = serverData.history;
+            try {
+                localStorage.setItem('phonebook_backup_v1', JSON.stringify({ contacts: oldContacts, history: oldHistory, savedAt: new Date().toISOString() }));
+            } catch (e) {}
+            serverData.contacts = contacts.map((c, i) => ({
+                id: Number(c.id) > 0 ? Number(c.id) : i + 1,
+                name: String(c.name || ''), role: String(c.role || ''), short: String(c.short || ''),
+                phone: String(c.phone || ''), cabinet: String(c.cabinet || ''), department: String(c.department || '')
+            }));
+            serverData.history = Array.isArray(payload.history) ? payload.history : oldHistory;
+            logAction('Taastas kontaktid varukoopiast / Восстановил контакты из резервной копии');
+            const res = await saveContactsToServer();
+            if (!res.ok) {
+                serverData.contacts = oldContacts;
+                serverData.history = oldHistory;
+                saveLocalCache();
+                renderTable();
+                toast(res.error || translations[currentLang].serverError, 'error');
+                return;
+            }
+            renderTable();
+            toast(translations[currentLang].backupRestored);
+        }
+
+        function handleBackupFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try { restoreContactsFromBackup(JSON.parse(reader.result)); }
+                catch (e) { toast(translations[currentLang].invalidBackup, 'error'); }
+                finally { event.target.value = ''; }
+            };
+            reader.readAsText(file);
         }
 
         function handleFileSelect(event) {
@@ -1375,7 +1729,7 @@
                     let currentDeptLeft = "Üldine";
                     let currentDeptRight = "Üldine";
 
-                    rows.forEach(row => {
+                    rows.forEach((row, rowIndex) => {
                         const c0 = row[0] ? String(row[0]).trim() : "";
                         const c1 = row[1] ? String(row[1]).trim() : "";
                         const c2 = row[2] ? String(row[2]).trim() : "";
@@ -1389,10 +1743,11 @@
                             const parsed = extractCabinetAndRole(c0 || "Kontakt");
                             newContacts.push({
                                 id: maxId,
+                                _sourceRow: rowIndex + 1,
                                 name: parsed.name,
                                 role: parsed.role,
-                                short: c1,
-                                phone: c2 || "-",
+                                short: parsed.short || c1,
+                                phone: parsed.phone || c2 || "-",
                                 cabinet: parsed.cabinet,
                                 department: currentDeptLeft
                             });
@@ -1409,6 +1764,7 @@
                             const parsed = extractCabinetAndRole(c4 || "Kontakt");
                             newContacts.push({
                                 id: maxId,
+                                _sourceRow: rowIndex + 1,
                                 name: parsed.name,
                                 role: parsed.role,
                                 short: c5,
@@ -1431,9 +1787,54 @@
             reader.readAsArrayBuffer(file);
         }
 
+        function collectImportIssues(contacts) {
+            const seen = new Map();
+            const duplicateIds = new Set();
+            contacts.forEach((c, i) => {
+                [c.short, c.phone].filter(v => v && v !== '-').forEach(v => {
+                    const key = String(v).replace(/\D/g, '');
+                    if (key.length < 2) return;
+                    if (seen.has(key)) { duplicateIds.add(i); duplicateIds.add(seen.get(key)); }
+                    else seen.set(key, i);
+                });
+            });
+            return contacts.map((c, i) => {
+                const reasons = [];
+                if (!String(c.name || '').trim()) reasons.push(translations[currentLang].issuesName);
+                if ((!c.short || c.short === '-') && (!c.phone || c.phone === '-')) reasons.push(translations[currentLang].issuesMissing);
+                if (duplicateIds.has(i)) reasons.push(translations[currentLang].issuesDuplicate);
+                return reasons.length ? { ...c, _issueText: reasons.join(', ') } : null;
+            }).filter(Boolean);
+        }
+
+        function downloadImportIssues() {
+            const rows = collectImportIssues(pendingImportContacts);
+            if (!rows.length) return;
+            const quote = value => '"' + String(value || '').replace(/"/g, '""') + '"';
+            const csv = ['Excel row,Name,Role,Extension,Phone,Department,Issue']
+                .concat(rows.map(c => [c._sourceRow || '', c.name, c.role, c.short, c.phone, c.department, c._issueText].map(quote).join(',')))
+                .join('\r\n');
+            const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+            const link = document.createElement('a');
+            link.href = url; link.download = 'phonebook-import-warnings.csv'; link.click();
+            URL.revokeObjectURL(url);
+        }
+
         function showImportPreviewModal(contacts) {
             const tbody = document.getElementById('importPreviewTableBody');
             tbody.innerHTML = '';
+            const issues = collectImportIssues(contacts);
+            const summary = document.getElementById('importValidationSummary');
+            if (summary) {
+                summary.classList.toggle('hidden', issues.length === 0);
+                if (issues.length) {
+                    const missing = contacts.filter(c => (!c.short || c.short === '-') && (!c.phone || c.phone === '-')).length;
+                    const unnamed = contacts.filter(c => !String(c.name || '').trim()).length;
+                    const duplicate = issues.filter(c => c._issueText.includes(translations[currentLang].issuesDuplicate)).length;
+                    summary.innerHTML = esc(translations[currentLang].importIssues.replace('{names}', unnamed).replace('{duplicates}', duplicate).replace('{missing}', missing))
+                        + ' <button type="button" onclick="downloadImportIssues()" class="underline font-semibold">' + esc(translations[currentLang].downloadIssues) + '</button>';
+                } else summary.textContent = '';
+            }
             contacts.slice(0, 25).forEach(c => {
                 const tr = document.createElement('tr');
                 tr.className = "border-b border-slate-100 dark:border-slate-800";
@@ -1452,7 +1853,7 @@
             const warn = document.getElementById('importWarning');
             const warnText = document.getElementById('importWarningText');
             if (warn && warnText) {
-                warnText.innerHTML = `Import asendab kõigid olemasolevad kontaktid uute andmetega. Praegu baasis: <b>${serverData.contacts.length}</b> kontakti, uuest Excelist: <b>${contacts.length}</b>. / Импорт заменит все контакты.`;
+                warnText.innerHTML = translations[currentLang].importWarning.replace('{current}', '<b>' + serverData.contacts.length + '</b>').replace('{incoming}', '<b>' + contacts.length + '</b>');
                 warn.classList.remove('hidden');
             }
             document.getElementById('importPreviewModal').classList.remove('hidden');
@@ -1464,18 +1865,31 @@
         }
 
         async function confirmImportExcel() {
-            if (pendingImportContacts.length > 0) {
-                serverData.contacts = pendingImportContacts;
-                logAction(`Impordis uue Exceli faili (${pendingImportContacts.length} kontakti) / Импортировал Excel (${pendingImportContacts.length} конт.)`);
-                const res = await saveContactsToServer();
-                if (!res.ok) {
-                    if (res.error !== 'Server unavailable') toast('Viga importimisel: ' + (res.error || 'teadmata viga'), 'error');
-                    return;
-                }
-                renderTable();
-                closeImportPreviewModal();
-                toast(`Edukalt imporditud ${serverData.contacts.length} kontakti!`);
+            if (!pendingImportContacts.length) return;
+            const oldContacts = serverData.contacts;
+            const oldHistory = serverData.history;
+            try {
+                localStorage.setItem('phonebook_backup_v1', JSON.stringify({
+                    version: 1, savedAt: new Date().toISOString(), contacts: oldContacts, history: oldHistory
+                }));
+            } catch (e) {
+                toast(translations[currentLang].backupStorageError, 'error');
+                return;
             }
+            serverData.contacts = pendingImportContacts.map(({ _sourceRow, _issueText, ...contact }) => contact);
+            logAction(`Impordis uue Exceli faili (${pendingImportContacts.length} kontakti) / Импортировал Excel (${pendingImportContacts.length} конт.)`);
+            const res = await saveContactsToServer();
+            if (!res.ok) {
+                serverData.contacts = oldContacts;
+                serverData.history = oldHistory;
+                saveLocalCache();
+                renderTable();
+                if (res.error !== 'Server unavailable') toast('Viga importimisel: ' + (res.error || 'teadmata viga'), 'error');
+                return;
+            }
+            renderTable();
+            closeImportPreviewModal();
+            toast(`Edukalt imporditud ${serverData.contacts.length} kontakti!`);
         }
 
         function exportToExcel() {
@@ -1557,18 +1971,19 @@
         function closeUsersModal() { document.getElementById('usersModal').classList.add('hidden'); }
 
         function renderUsersTable() {
+            const t = translations[currentLang] || translations.et;
             const tbody = document.getElementById('usersTableBody');
             tbody.innerHTML = '';
 
             serverData.users.forEach(u => {
                 const tr = document.createElement('tr');
                 tr.className = "border-b border-slate-100 dark:border-slate-800";
-                let roleLabel = u.role === 'admin' ? 'Administraator' : (u.role === 'editor' ? 'Redaktor' : 'Vaatleja');
+                let roleLabel = u.role === 'admin' ? t.adminRole : (u.role === 'editor' ? t.editor : t.viewer);
                 tr.innerHTML = `
                     <td class="py-2 px-3 font-medium">${esc(u.username)}</td>
                     <td class="py-2 px-3"><span class="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-xs font-semibold">${roleLabel}</span></td>
                     <td class="py-2 px-3 text-center">
-                        ${u.username !== 'admin' ? `<button type="button" onclick="deleteUser('${u.username}')" class="text-rose-500 hover:text-rose-800"><i data-lucide="trash-2" class="lucide"></i></button>` : '<span class="text-xs text-slate-400">Põhikonto</span>'}
+                        ${u.username !== 'admin' ? `<button type="button" onclick="deleteUser('${u.username}')" class="text-rose-500 hover:text-rose-800"><i data-lucide="trash-2" class="lucide"></i></button>` : '<span class="text-xs text-slate-400">' + esc(t.fixedAccount) + '</span>'}
                     </td>
                 `;
                 tbody.appendChild(tr);

@@ -13,6 +13,24 @@
   ],
   "contacts": [
     {
+      "id": 1,
+      "name": "Kontakt",
+      "role": "",
+      "short": "835",
+      "phone": "35 718 35",
+      "cabinet": "",
+      "department": "Üldine"
+    },
+    {
+      "id": 2,
+      "name": "Registratuur",
+      "role": "",
+      "short": "",
+      "phone": "35 61 144",
+      "cabinet": "Haigla 1, 1 korrus",
+      "department": "Üldine"
+    },
+    {
       "id": 3,
       "name": "Üllar Lanno",
       "role": "Juhatuse liige",
@@ -50,7 +68,7 @@
     },
     {
       "id": 7,
-      "name": "Marina Nikitina (145) 35 71545",
+      "name": "Marina Nikitina",
       "role": "Ämmaemandusjuhi k.t.",
       "short": "501",
       "phone": "35 71 574",
@@ -104,11 +122,11 @@
     },
     {
       "id": 13,
-      "name": "Registratuur  (1 korrus) (469)",
+      "name": "Registratuur",
       "role": "",
       "short": "",
       "phone": "35 61 144",
-      "cabinet": "Haigla 1",
+      "cabinet": "Haigla 1, 1 korrus",
       "department": "Haigla 1"
     },
     {
@@ -185,7 +203,7 @@
     },
     {
       "id": 22,
-      "name": "Kantselei sekretär",
+      "name": "",
       "role": "Kantselei sekretär",
       "short": "100",
       "phone": "35 71 800",
@@ -222,7 +240,7 @@
     {
       "id": 26,
       "name": "Galina Kolubai",
-      "role": "ämmaemand",
+      "role": "Ämmaemand",
       "short": "527",
       "phone": "35  618 77",
       "cabinet": "kab 25, Vestervalli 15",
@@ -239,8 +257,8 @@
     },
     {
       "id": 28,
-      "name": "i Irina Dontšenko",
-      "role": "Kvaliteedispetsialist",
+      "name": "Irina Dontšenko",
+      "role": "Kvaliteedispetsialisti",
       "short": "021",
       "phone": "35 71 021",
       "cabinet": "",
@@ -284,7 +302,7 @@
     },
     {
       "id": 33,
-      "name": "Personalispetsialist",
+      "name": "",
       "role": "Personalispetsialist",
       "short": "118",
       "phone": "35 71 818",
@@ -312,7 +330,7 @@
     {
       "id": 36,
       "name": "Marina Matvejeva",
-      "role": "ämmaemand",
+      "role": "Ämmaemand",
       "short": "010",
       "phone": "3571010",
       "cabinet": "",
@@ -320,8 +338,8 @@
     },
     {
       "id": 37,
-      "name": "Majandusala juht Andrei Ivankiv",
-      "role": "",
+      "name": "Andrei Ivankiv",
+      "role": "Majandusala juht",
       "short": "103",
       "phone": "35 71 803",
       "cabinet": "",
@@ -330,7 +348,7 @@
     {
       "id": 38,
       "name": "Marina Dobrovolskaja",
-      "role": "ämmaemand",
+      "role": "Ämmaemand",
       "short": "010",
       "phone": "3571010",
       "cabinet": "",
@@ -338,8 +356,8 @@
     },
     {
       "id": 39,
-      "name": "Majandusala juhataja Natalja Pirk",
-      "role": "",
+      "name": "Natalja Pirk",
+      "role": "Majandusala juhataja",
       "short": "115",
       "phone": "35 71 115",
       "cabinet": "",
@@ -347,7 +365,7 @@
     },
     {
       "id": 40,
-      "name": "Õmbleja",
+      "name": "",
       "role": "Õmbleja",
       "short": "392",
       "phone": "35 71 792",
@@ -365,7 +383,7 @@
     },
     {
       "id": 42,
-      "name": "Juuksur",
+      "name": "",
       "role": "Juuksur",
       "short": "842",
       "phone": "35 71 842",
@@ -374,8 +392,8 @@
     },
     {
       "id": 43,
-      "name": "Valvearst",
-      "role": "",
+      "name": "",
+      "role": "Valvearst",
       "short": "525",
       "phone": "35 60 553",
       "cabinet": "",
@@ -401,8 +419,8 @@
     },
     {
       "id": 46,
-      "name": "Lasteõde",
-      "role": "",
+      "name": "",
+      "role": "Lasteõde",
       "short": "145",
       "phone": "35 715 45",
       "cabinet": "",
@@ -491,7 +509,7 @@
     },
     {
       "id": 56,
-      "name": "Dispetšer",
+      "name": "",
       "role": "Dispetšer",
       "short": "205",
       "phone": "35 62 205",
@@ -500,8 +518,8 @@
     },
     {
       "id": 57,
-      "name": "Veronika Reinhard,AIEK juhataja",
-      "role": "Arst",
+      "name": "Veronika Reinhard",
+      "role": "Arst, AIEK juhataja",
       "short": "035",
       "phone": "35 00035",
       "cabinet": "",
@@ -509,7 +527,7 @@
     },
     {
       "id": 58,
-      "name": "Valvemehaanik",
+      "name": "",
       "role": "Valvemehaanik",
       "short": "163",
       "phone": "35 62 163",
@@ -527,8 +545,8 @@
     },
     {
       "id": 60,
-      "name": "Perenaine",
-      "role": "",
+      "name": "",
+      "role": "Perenaine",
       "short": "728",
       "phone": "35 72 728",
       "cabinet": "",
@@ -545,7 +563,7 @@
     },
     {
       "id": 62,
-      "name": "Sekretär",
+      "name": "",
       "role": "Sekretär",
       "short": "854",
       "phone": "35 718 54",
@@ -572,8 +590,8 @@
     },
     {
       "id": 65,
-      "name": "Valvearst",
-      "role": "",
+      "name": "",
+      "role": "Valvearst",
       "short": "295",
       "phone": "35 717 95",
       "cabinet": "",
@@ -590,8 +608,8 @@
     },
     {
       "id": 67,
-      "name": "Triaažiõde",
-      "role": "",
+      "name": "",
+      "role": "Triaažiõde",
       "short": "514",
       "phone": "35 713 36",
       "cabinet": "",
@@ -599,8 +617,8 @@
     },
     {
       "id": 68,
-      "name": "Valveõde",
-      "role": "",
+      "name": "",
+      "role": "Valveõde",
       "short": "296",
       "phone": "35 717 96",
       "cabinet": "",
@@ -608,8 +626,8 @@
     },
     {
       "id": 69,
-      "name": "Ortopeed",
-      "role": "",
+      "name": "",
+      "role": "Ortopeed",
       "short": "735",
       "phone": "35 727 35",
       "cabinet": "",
@@ -617,8 +635,8 @@
     },
     {
       "id": 70,
-      "name": "Medtehnik",
-      "role": "",
+      "name": "",
+      "role": "Medtehnik",
       "short": "338",
       "phone": "35 61 538",
       "cabinet": "",
@@ -635,8 +653,8 @@
     },
     {
       "id": 72,
-      "name": "Töökeskkonna spetsialist Jelena Skugar",
-      "role": "",
+      "name": "Jelena Skugar",
+      "role": "Töökeskkonna spetsialist",
       "short": "111",
       "phone": "35 71 811",
       "cabinet": "",
@@ -653,8 +671,8 @@
     },
     {
       "id": 74,
-      "name": "Maalrid",
-      "role": "",
+      "name": "",
+      "role": "Maalrid",
       "short": "753",
       "phone": "35 72 753",
       "cabinet": "",
@@ -671,8 +689,8 @@
     },
     {
       "id": 76,
-      "name": "Puusepp",
-      "role": "",
+      "name": "",
+      "role": "Puusepp",
       "short": "399",
       "phone": "35 71 799",
       "cabinet": "",
@@ -680,8 +698,8 @@
     },
     {
       "id": 77,
-      "name": "Valveõde",
-      "role": "",
+      "name": "",
+      "role": "Valveõde",
       "short": "517",
       "phone": "35 715 22",
       "cabinet": "",
@@ -689,8 +707,8 @@
     },
     {
       "id": 78,
-      "name": "Hapnikuseadmete spetsialist",
-      "role": "",
+      "name": "",
+      "role": "Hapnikuseadmete spetsialist",
       "short": "394",
       "phone": "35 71 794",
       "cabinet": "",
@@ -698,7 +716,7 @@
     },
     {
       "id": 79,
-      "name": "Anesteesiaõed                            53 737 990",
+      "name": "Anesteesiaõed 53 737 990",
       "role": "",
       "short": "855",
       "phone": "35 718 55",
@@ -716,8 +734,8 @@
     },
     {
       "id": 81,
-      "name": "Valveanestesioloog                    52 844 57",
-      "role": "",
+      "name": "52 844 57",
+      "role": "Valveanestesioloog",
       "short": "484",
       "phone": "35 611 84",
       "cabinet": "",
@@ -752,8 +770,8 @@
     },
     {
       "id": 85,
-      "name": "Pearaamatupidaja, finansiosakonna juhataja Olga Togatova",
-      "role": "",
+      "name": "Olga Togatova",
+      "role": "Pearaamatupidaja, finansiosakonna juhataja",
       "short": "106",
       "phone": "35 71 806",
       "cabinet": "",
@@ -761,7 +779,7 @@
     },
     {
       "id": 86,
-      "name": "Anestesioloogi ambulatoorne vastuvõtt (, )",
+      "name": "Anestesioloogi ambulatoorne vastuvõtt ( , )",
       "role": "",
       "short": "845",
       "phone": "3571845",
@@ -770,8 +788,8 @@
     },
     {
       "id": 87,
-      "name": "Vastutav raamatupidaja",
-      "role": "",
+      "name": "",
+      "role": "Vastutav raamatupidaja",
       "short": "812",
       "phone": "35 71 812",
       "cabinet": "",
@@ -788,8 +806,8 @@
     },
     {
       "id": 89,
-      "name": "Raamatupidaja",
-      "role": "",
+      "name": "",
+      "role": "Raamatupidaja",
       "short": "812",
       "phone": "35 71 812",
       "cabinet": "",
@@ -806,8 +824,8 @@
     },
     {
       "id": 91,
-      "name": "Raamatupidaja Jelena Koroljova",
-      "role": "",
+      "name": "Jelena Koroljova",
+      "role": "Raamatupidaja",
       "short": "113",
       "phone": "35 71 813",
       "cabinet": "",
@@ -869,8 +887,8 @@
     },
     {
       "id": 98,
-      "name": "Vanemökonomist",
-      "role": "",
+      "name": "",
+      "role": "Vanemökonomist",
       "short": "108",
       "phone": "35 71 808",
       "cabinet": "",
@@ -878,8 +896,8 @@
     },
     {
       "id": 99,
-      "name": "Perenaine",
-      "role": "",
+      "name": "",
+      "role": "Perenaine",
       "short": "519",
       "phone": "35 713 37",
       "cabinet": "",
@@ -887,8 +905,8 @@
     },
     {
       "id": 100,
-      "name": "Raviteenuste operaatorid",
-      "role": "",
+      "name": "",
+      "role": "Raviteenuste operaatorid",
       "short": "485",
       "phone": "35 61 185",
       "cabinet": "",
@@ -896,7 +914,7 @@
     },
     {
       "id": 101,
-      "name": "Sekretär",
+      "name": "",
       "role": "Sekretär",
       "short": "731",
       "phone": "35 72 731",
@@ -905,8 +923,8 @@
     },
     {
       "id": 102,
-      "name": "Med.statistika Ella Oskolkova",
-      "role": "",
+      "name": "Ella Oskolkova",
+      "role": "Med.statistika",
       "short": "274",
       "phone": "35 71 774",
       "cabinet": "",
@@ -914,11 +932,11 @@
     },
     {
       "id": 103,
-      "name": "ide tuba ( kirurgid) 5 korrus",
-      "role": "Arst",
+      "name": "Arstide tuba ( kirurgid)",
+      "role": "",
       "short": "508",
       "phone": "35 61 958",
-      "cabinet": "",
+      "cabinet": "5 korrus",
       "department": "Kirurgiaosakond"
     },
     {
@@ -932,26 +950,26 @@
     },
     {
       "id": 105,
-      "name": "ide tuba (ortopeed)  5 korrus",
-      "role": "Arst",
+      "name": "Arstide tuba (ortopeed)",
+      "role": "",
       "short": "512",
       "phone": "35 71 437",
-      "cabinet": "",
+      "cabinet": "5 korrus",
       "department": "Kirurgiaosakond"
     },
     {
       "id": 106,
-      "name": "ide tuba (LOR) Konnov 5 korrus",
-      "role": "Arst",
+      "name": "Arstide tuba (LOR) Konnov",
+      "role": "",
       "short": "847",
       "phone": "35 71 847",
-      "cabinet": "",
+      "cabinet": "5 korrus",
       "department": "Kirurgiaosakond"
     },
     {
       "id": 107,
-      "name": "Apteegi juhataja  proviisor Jelena Pekareva",
-      "role": "",
+      "name": "Jelena Pekareva",
+      "role": "Apteegi juhataja proviisor",
       "short": "209",
       "phone": "35 60 609",
       "cabinet": "",
@@ -1022,8 +1040,8 @@
     },
     {
       "id": 115,
-      "name": "Anatoli Šiškov kirurg-endoskopist",
-      "role": "Arst",
+      "name": "Anatoli Šiškov",
+      "role": "Arst, kirurg-endoskopist",
       "short": "834",
       "phone": "35 71 834",
       "cabinet": "",
@@ -1031,8 +1049,8 @@
     },
     {
       "id": 116,
-      "name": "Vastutav operatsiooniõde  Nailja Leskina",
-      "role": "",
+      "name": "Nailja Leskina",
+      "role": "Vastutav operatsiooniõde",
       "short": "415",
       "phone": "35 61 115",
       "cabinet": "",
@@ -1058,8 +1076,8 @@
     },
     {
       "id": 119,
-      "name": "Julia Reinas, vanemradioloogiatehnik",
-      "role": "",
+      "name": "Julia Reinas",
+      "role": "vanemradioloogiatehnik",
       "short": "832",
       "phone": "35 71 832",
       "cabinet": "",
@@ -1076,7 +1094,7 @@
     },
     {
       "id": 121,
-      "name": "Polikliiniline röntgen (, )",
+      "name": "Polikliiniline röntgen ( , )",
       "role": "",
       "short": "905",
       "phone": "35 72 783",
@@ -1094,7 +1112,7 @@
     },
     {
       "id": 123,
-      "name": "Röntgen (, )",
+      "name": "Röntgen ( , )",
       "role": "",
       "short": "521",
       "phone": "35 71 749",
@@ -1112,11 +1130,11 @@
     },
     {
       "id": 125,
-      "name": "Kirurg-kuraator  Vjatseslav Nuzdin 5 korrus, 508 kab",
-      "role": "Arst",
+      "name": "Vjatseslav Nuzdin , 508 kab",
+      "role": "Kirurg-kuraator",
       "short": "510",
       "phone": "3571358",
-      "cabinet": "",
+      "cabinet": "5 korrus",
       "department": "Kirurgia kliiniku ambulatoorne osakond"
     },
     {
@@ -1130,16 +1148,16 @@
     },
     {
       "id": 127,
-      "name": "Kirurgid (Nuždin,Nechipor,Al-Momani, d-r Lapatko ) Krumgolts,Khegai , 6 korrus, 601 kab",
+      "name": "Kirurgid (Nuždin,Nechipor,Al-Momani, d-r Lapatko ) Krumgolts,Khegai , , 601 kab",
       "role": "Arst",
       "short": "489",
       "phone": "35 61 189",
-      "cabinet": "Haigla 1",
+      "cabinet": "Haigla 1, 6 korrus",
       "department": "Kirurgia kliiniku ambulatoorne osakond"
     },
     {
       "id": 128,
-      "name": "Ultraheli (, )",
+      "name": "Ultraheli ( , )",
       "role": "",
       "short": "337",
       "phone": "35 71 698",
@@ -1148,17 +1166,17 @@
     },
     {
       "id": 129,
-      "name": "Uroolog Sergei Luts , 6 korrus, 602 kab",
-      "role": "Arst",
+      "name": "Sergei Luts , , 602 kab",
+      "role": "Uroolog",
       "short": "857",
       "phone": "35 71 857",
-      "cabinet": "Haigla 1",
+      "cabinet": "Haigla 1, 6 korrus",
       "department": "Kirurgia kliiniku ambulatoorne osakond"
     },
     {
       "id": 130,
-      "name": "Radioloog Sana Pascaline",
-      "role": "Arst",
+      "name": "Sana Pascaline",
+      "role": "Radioloog",
       "short": "908",
       "phone": "35 72 786",
       "cabinet": "",
@@ -1175,11 +1193,11 @@
     },
     {
       "id": 132,
-      "name": "Otorinolarüngoloog Tatjana Pajuste, , 3 korrus",
-      "role": "Arst",
+      "name": "Tatjana Pajuste",
+      "role": "Otorinolarüngoloog",
       "short": "919",
       "phone": "35 72 748",
-      "cabinet": "Nr 320, Vestervalli 15",
+      "cabinet": "Nr 320, Vestervalli 15, 3 korrus",
       "department": "Kirurgia kliiniku ambulatoorne osakond"
     },
     {
@@ -1193,7 +1211,7 @@
     },
     {
       "id": 134,
-      "name": "Haavaraviõde Irina  Vesselova, , 142 kab",
+      "name": "Haavaraviõde Irina Vesselova, , 142 kab",
       "role": "",
       "short": "866",
       "phone": "35 70 866",
@@ -1211,16 +1229,16 @@
     },
     {
       "id": 136,
-      "name": "Ambulatoorsed  ortopeedid: Vladimir Tarahtin,   Anatoli Kogan, Evgenii Tcarkov,Sergei Shestakov, , 141 kab",
+      "name": "Ambulatoorsed ortopeedid: Vladimir Tarahtin, Anatoli Kogan, Evgenii Tcarkov,Sergei Shestakov",
       "role": "Arst",
       "short": "853",
       "phone": "35 71 853",
-      "cabinet": "Haigla 1",
+      "cabinet": "Haigla 1, 141 kab",
       "department": "Kirurgia kliiniku ambulatoorne osakond"
     },
     {
       "id": 137,
-      "name": "Kliinilise keemia ja  Immunoloogia labor",
+      "name": "Kliinilise keemia ja Immunoloogia labor",
       "role": "",
       "short": "378",
       "phone": "35 71 778",
@@ -1247,8 +1265,8 @@
     },
     {
       "id": 140,
-      "name": "Üldkirurg Vjatseslav Kardava , 1 k",
-      "role": "Arst",
+      "name": "Vjatseslav Kardava , 1 k",
+      "role": "Üldkirurg",
       "short": "912",
       "phone": "35 72 773",
       "cabinet": "kab. 138",
@@ -1265,11 +1283,11 @@
     },
     {
       "id": 142,
-      "name": "Uroloogiaõde Alina Reznitsenko , 6 korrus, 602 kab",
+      "name": "Uroloogiaõde Alina Reznitsenko , , 602 kab",
       "role": "",
       "short": "857",
       "phone": "35 718 57",
-      "cabinet": "Haigla 1",
+      "cabinet": "Haigla 1, 6 korrus",
       "department": "Kirurgia kliiniku ambulatoorne osakond"
     },
     {
@@ -1283,7 +1301,7 @@
     },
     {
       "id": 144,
-      "name": "LOR Svirgun ( , 3 k,  )",
+      "name": "LOR Svirgun ( , 3 k, )",
       "role": "Arst",
       "short": "736",
       "phone": "35 727 36",
@@ -1373,7 +1391,7 @@
     },
     {
       "id": 154,
-      "name": "Sekretär",
+      "name": "",
       "role": "Sekretär",
       "short": "221",
       "phone": "35 71 821",
@@ -1391,7 +1409,7 @@
     },
     {
       "id": 156,
-      "name": "Sekretär",
+      "name": "",
       "role": "Sekretär",
       "short": "843",
       "phone": "35 71 843",
@@ -1400,8 +1418,8 @@
     },
     {
       "id": 157,
-      "name": "Perenaine  Abramova Olga, Zahharova Olga",
-      "role": "",
+      "name": "Abramova Olga, Zahharova Olga",
+      "role": "Perenaine",
       "short": "751",
       "phone": "35 72 751",
       "cabinet": "",
@@ -1409,11 +1427,11 @@
     },
     {
       "id": 158,
-      "name": "idetuba  Tetiana Slavkina, Anna Varankina  - ,  1 korrus",
+      "name": "Arstidetuba Tetiana Slavkina, Anna Varankina",
       "role": "Arst",
       "short": "0 0 3",
       "phone": "3500003",
-      "cabinet": "Haigla 5",
+      "cabinet": "Haigla 5, 1 korrus",
       "department": "Sisekliinik"
     },
     {
@@ -1427,11 +1445,11 @@
     },
     {
       "id": 160,
-      "name": "idetuba  Jelena Losseva  - ,  2 korrus",
+      "name": "Arstidetuba Jelena Losseva",
       "role": "Arst",
       "short": "227",
       "phone": "35 71 827",
-      "cabinet": "Haigla 5",
+      "cabinet": "Haigla 5, 2 korrus",
       "department": "Sisekliinik"
     },
     {
@@ -1454,8 +1472,8 @@
     },
     {
       "id": 163,
-      "name": "Perenaine  Marina Pyryaeva",
-      "role": "",
+      "name": "Marina Pyryaeva",
+      "role": "Perenaine",
       "short": "190",
       "phone": "35 790 90",
       "cabinet": "",
@@ -1490,8 +1508,8 @@
     },
     {
       "id": 167,
-      "name": "Sotsiaaltöötaja Jelena Penkova",
-      "role": "",
+      "name": "Jelena Penkova",
+      "role": "Sotsiaaltöötaja",
       "short": "195",
       "phone": "35 790 95",
       "cabinet": "",
@@ -1526,8 +1544,8 @@
     },
     {
       "id": 171,
-      "name": "Valve õde I korrus",
-      "role": "",
+      "name": "I korrus",
+      "role": "Valve õde",
       "short": "198",
       "phone": "35 790 98",
       "cabinet": "",
@@ -1535,7 +1553,7 @@
     },
     {
       "id": 172,
-      "name": "Ehhokardiograafia Jelena Perova, , k.220,  2 kor.",
+      "name": "Ehhokardiograafia Jelena Perova, , k.220, 2 kor.",
       "role": "Arst",
       "short": "332",
       "phone": "35 61 632",
@@ -1544,8 +1562,8 @@
     },
     {
       "id": 173,
-      "name": "Valve õde II korrus",
-      "role": "",
+      "name": "II korrus",
+      "role": "Valve õde",
       "short": "324",
       "phone": "35 712 24",
       "cabinet": "",
@@ -1553,7 +1571,7 @@
     },
     {
       "id": 174,
-      "name": "Funktsionaaldiagnostika  . EKG, holter.  k. 221",
+      "name": "Funktsionaaldiagnostika . EKG, holter. k. 221",
       "role": "",
       "short": "315",
       "phone": "35 60 615",
@@ -1562,8 +1580,8 @@
     },
     {
       "id": 175,
-      "name": "Valve õde III korrus",
-      "role": "",
+      "name": "III korrus",
+      "role": "Valve õde",
       "short": "344",
       "phone": "35 71 344",
       "cabinet": "",
@@ -1571,7 +1589,7 @@
     },
     {
       "id": 176,
-      "name": "Funktsionaaldiagnostika kabinet  (FDK), arstid",
+      "name": "Funktsionaaldiagnostika kabinet (FDK), arstid",
       "role": "",
       "short": "385",
       "phone": "35 61 785",
@@ -1580,8 +1598,8 @@
     },
     {
       "id": 177,
-      "name": "Sekretar Darja Kuznetsova",
-      "role": "",
+      "name": "Darja Kuznetsova",
+      "role": "Sekretar",
       "short": "193",
       "phone": "35 790 93",
       "cabinet": "",
@@ -1589,8 +1607,8 @@
     },
     {
       "id": 178,
-      "name": "Sotsiaaltöötaja Ekaterina Zubkova",
-      "role": "",
+      "name": "Ekaterina Zubkova",
+      "role": "Sotsiaaltöötaja",
       "short": "449",
       "phone": "35 42 449",
       "cabinet": "",
@@ -1616,7 +1634,7 @@
     },
     {
       "id": 181,
-      "name": "ide tuba Marina Kondrateva, Olga Tingajeva",
+      "name": "Arstide tuba Marina Kondrateva, Olga Tingajeva",
       "role": "Arst",
       "short": "231",
       "phone": "35 71 831",
@@ -1626,7 +1644,7 @@
     {
       "id": 182,
       "name": "Julia Volodchenko",
-      "role": "vanemfüsioterapeut",
+      "role": "Vanemfüsioterapeut",
       "short": "143",
       "phone": "35 61 143",
       "cabinet": "kab 227, Vestervalli 15",
@@ -1644,7 +1662,7 @@
     {
       "id": 184,
       "name": "Antonina Fjodorova",
-      "role": "füsioterapeut",
+      "role": "Füsioterapeut",
       "short": "741",
       "phone": "35 727 41",
       "cabinet": "kab 217, Vestervalli 15",
@@ -1653,7 +1671,7 @@
     {
       "id": 185,
       "name": "Angelina Fjodorova",
-      "role": "füsioterapeut",
+      "role": "Füsioterapeut",
       "short": "921",
       "phone": "3572794",
       "cabinet": "kab 222, Vestervalli 15",
@@ -1662,7 +1680,7 @@
     {
       "id": 186,
       "name": "Nelli Gorkova",
-      "role": "füsioterapeut",
+      "role": "Füsioterapeut",
       "short": "262",
       "phone": "35 612 62",
       "cabinet": "kab 224, Vestervalli 15",
@@ -1670,8 +1688,8 @@
     },
     {
       "id": 187,
-      "name": "Tetiana Slavkina nakkushaiguste osakonna koordinaator",
-      "role": "Arst",
+      "name": "Tetiana Slavkina",
+      "role": "Arst, nakkushaiguste osakonna koordinaator",
       "short": "275",
       "phone": "35 72708",
       "cabinet": "",
@@ -1680,7 +1698,7 @@
     {
       "id": 188,
       "name": "Niina Moskaltšuk",
-      "role": "füsioterapeut",
+      "role": "Füsioterapeut",
       "short": "199",
       "phone": "35 790 99",
       "cabinet": "kab 229, Vestervalli 15",
@@ -1688,7 +1706,7 @@
     },
     {
       "id": 189,
-      "name": "ide tuba 1.korrus  Anatoli Zelenjuk",
+      "name": "Arstide tuba 1.korrus Anatoli Zelenjuk",
       "role": "Arst",
       "short": "116",
       "phone": "35 71816",
@@ -1698,7 +1716,7 @@
     {
       "id": 190,
       "name": "Nikita Tkatšuk, õendusabi osakond",
-      "role": "füsioterapeut",
+      "role": "Füsioterapeut",
       "short": "-",
       "phone": "-",
       "cabinet": "",
@@ -1716,7 +1734,7 @@
     {
       "id": 192,
       "name": "Artur Lõvi",
-      "role": "füsioterapeut",
+      "role": "Füsioterapeut",
       "short": "-",
       "phone": "-",
       "cabinet": "",
@@ -1724,8 +1742,8 @@
     },
     {
       "id": 193,
-      "name": "logopeed Irina Balabanova",
-      "role": "",
+      "name": "Irina Balabanova",
+      "role": "Logopeed",
       "short": "104",
       "phone": "35 71 804",
       "cabinet": "kab 233, Vestervalli 15",
@@ -1742,8 +1760,8 @@
     },
     {
       "id": 195,
-      "name": "massaažikabinet  Alla Abrossimova",
-      "role": "",
+      "name": "Alla Abrossimova",
+      "role": "Massaažikabinet",
       "short": "846",
       "phone": "35 71 846",
       "cabinet": "kab 231, Vestervalli 15",
@@ -1751,8 +1769,8 @@
     },
     {
       "id": 196,
-      "name": "massaažikabinet Jelena Reshemkina",
-      "role": "",
+      "name": "Jelena Reshemkina",
+      "role": "Massaažikabinet",
       "short": "739",
       "phone": "35 72739",
       "cabinet": "kab 232, Vestervalli 15",
@@ -1769,8 +1787,8 @@
     },
     {
       "id": 198,
-      "name": "taastusravi arst Natalia Moskaljova",
-      "role": "",
+      "name": "Natalia Moskaljova",
+      "role": "Taastusravi arst",
       "short": "949",
       "phone": "35 92 149",
       "cabinet": "kab 34, Vestervalli 15",
@@ -1778,8 +1796,8 @@
     },
     {
       "id": 199,
-      "name": "Dermatoveneroloog Olga Maslova",
-      "role": "Arst",
+      "name": "Olga Maslova",
+      "role": "Dermatoveneroloog",
       "short": "442",
       "phone": "35 60 442",
       "cabinet": "kab. 220",
@@ -1787,8 +1805,8 @@
     },
     {
       "id": 200,
-      "name": "spordiarst  Natalia Moskaljova",
-      "role": "",
+      "name": "Natalia Moskaljova",
+      "role": "Spordiarst",
       "short": "314",
       "phone": "35 71 314",
       "cabinet": "kab 35, Vestervalli 15",
@@ -1805,8 +1823,8 @@
     },
     {
       "id": 202,
-      "name": "Gastroenteroloog Ljudmila Kaletina 208",
-      "role": "Arst",
+      "name": "Ljudmila Kaletina 208",
+      "role": "Gastroenteroloog",
       "short": "914",
       "phone": "35 72 775",
       "cabinet": "",
@@ -1814,8 +1832,8 @@
     },
     {
       "id": 203,
-      "name": "Kardioloog Olga Averina",
-      "role": "Arst",
+      "name": "Olga Averina",
+      "role": "Kardioloog",
       "short": "909",
       "phone": "35 72 787",
       "cabinet": "kab 211",
@@ -1823,8 +1841,8 @@
     },
     {
       "id": 204,
-      "name": "Kardioloog  Nadežda Lüter",
-      "role": "Arst",
+      "name": "Nadežda Lüter",
+      "role": "Kardioloog",
       "short": "418",
       "phone": "35 61 118",
       "cabinet": "kab 212",
@@ -1832,8 +1850,8 @@
     },
     {
       "id": 205,
-      "name": "Kardioloog Jevegeni Ivanov",
-      "role": "Arst",
+      "name": "Jevegeni Ivanov",
+      "role": "Kardioloog",
       "short": "210",
       "phone": "35 77 210",
       "cabinet": "kab 214",
@@ -1841,8 +1859,8 @@
     },
     {
       "id": 206,
-      "name": "Endokrinoloog  Elena Makarikova",
-      "role": "Arst",
+      "name": "Elena Makarikova",
+      "role": "Endokrinoloog",
       "short": "910",
       "phone": "35 60 527",
       "cabinet": "kab 243",
@@ -1850,8 +1868,8 @@
     },
     {
       "id": 207,
-      "name": "Amb.vastuvõtt  Andrei Lossev",
-      "role": "Arst",
+      "name": "Andrei Lossev",
+      "role": "Amb.vastuvõtt",
       "short": "800",
       "phone": "35 47 900",
       "cabinet": "kab.310",
@@ -1859,8 +1877,8 @@
     },
     {
       "id": 208,
-      "name": "Amb.vastuvõtt Lilia Novikova, 311",
-      "role": "Arst",
+      "name": "Lilia Novikova, 311",
+      "role": "Amb.vastuvõtt",
       "short": "800",
       "phone": "35 47 900",
       "cabinet": "",
@@ -1886,7 +1904,7 @@
     },
     {
       "id": 211,
-      "name": "Anna Erova                       tel. 58587292",
+      "name": "Anna Erova tel. 58587292",
       "role": "Sekretär",
       "short": "915",
       "phone": "35 727 76",
@@ -1895,8 +1913,8 @@
     },
     {
       "id": 212,
-      "name": "Psühholoog Irina Semenyuk",
-      "role": "",
+      "name": "Irina Semenyuk",
+      "role": "Psühholoog",
       "short": "729",
       "phone": "35 727 29",
       "cabinet": "kab.9a",
@@ -1904,8 +1922,8 @@
     },
     {
       "id": 213,
-      "name": "Töötervishoiuarst Perenõuandla kabinet Vladislav Babkov",
-      "role": "Arst",
+      "name": "Perenõuandla kabinet Vladislav Babkov",
+      "role": "Töötervishoiuarst",
       "short": "913",
       "phone": "35 72 774",
       "cabinet": "kab.202",
@@ -1931,8 +1949,8 @@
     },
     {
       "id": 216,
-      "name": "Psühhiaater  Andrei Taškin",
-      "role": "Arst",
+      "name": "Andrei Taškin",
+      "role": "Psühhiaater",
       "short": "233",
       "phone": "35 44 233",
       "cabinet": "kab.6",
@@ -1967,11 +1985,11 @@
     },
     {
       "id": 220,
-      "name": "Protseduuri kabinet, 2 korrus",
+      "name": "Protseduuri kabinet",
       "role": "",
       "short": "923",
       "phone": "35 726 19",
-      "cabinet": "kab.203",
+      "cabinet": "kab.203, 2 korrus",
       "department": "Tervise- ja heaolukeskus Vestervalli 15"
     },
     {
@@ -1985,17 +2003,17 @@
     },
     {
       "id": 222,
-      "name": "Protseduuri kabinet, 2 korrus",
+      "name": "Protseduuri kabinet",
       "role": "",
       "short": "",
       "phone": "35 630 03",
-      "cabinet": "kab.204",
+      "cabinet": "kab.204, 2 korrus",
       "department": "Tervise- ja heaolukeskus Vestervalli 15"
     },
     {
       "id": 223,
-      "name": "Psühhiaater  Andrei Taškin",
-      "role": "Arst",
+      "name": "Andrei Taškin",
+      "role": "Psühhiaater",
       "short": "233",
       "phone": "35 44 233",
       "cabinet": "kab.6",
@@ -2021,8 +2039,8 @@
     },
     {
       "id": 226,
-      "name": "Sotsiaaltöötaja, 9a",
-      "role": "",
+      "name": "9a",
+      "role": "Sotsiaaltöötaja",
       "short": "039",
       "phone": "35 42 039",
       "cabinet": "",
@@ -2030,8 +2048,8 @@
     },
     {
       "id": 227,
-      "name": "Psüholoog Jevgeni Gadalšin",
-      "role": "",
+      "name": "Jevgeni Gadalšin",
+      "role": "Psüholoog",
       "short": "150",
       "phone": "35 61 050",
       "cabinet": "kab. 9",
@@ -2048,8 +2066,8 @@
     },
     {
       "id": 229,
-      "name": "Sotsiaaltöötaja Jelena Penkova ( Õendusabiosakond , )",
-      "role": "",
+      "name": "Jelena Penkova ( Õendusabiosakond , )",
+      "role": "Sotsiaaltöötaja",
       "short": "195",
       "phone": "35 790 95",
       "cabinet": "Haigla 1",
@@ -2057,7 +2075,7 @@
     },
     {
       "id": 230,
-      "name": "endokrinoloogia õde  M. Filatova",
+      "name": "endokrinoloogia õde M. Filatova",
       "role": "",
       "short": "258",
       "phone": "3570258",
@@ -2102,8 +2120,8 @@
     },
     {
       "id": 235,
-      "name": "Lastearstide amb.vastuvõtt Tatjana Timakova, Marina Kondrateva, Olga Tingaeva",
-      "role": "Arst",
+      "name": "Tatjana Timakova, Marina Kondrateva, Olga Tingaeva",
+      "role": "Lastearstide amb.vastuvõtt",
       "short": "229",
       "phone": "35 71 829",
       "cabinet": "kab. 124",
@@ -2120,8 +2138,8 @@
     },
     {
       "id": 237,
-      "name": "Nefroloog Julia Piel, A. Timofeev",
-      "role": "",
+      "name": "Julia Piel, A. Timofeev",
+      "role": "Nefroloog",
       "short": "140",
       "phone": "35 79140",
       "cabinet": "kab.124",
@@ -2129,8 +2147,8 @@
     },
     {
       "id": 238,
-      "name": "ANESTESIOLOOG",
-      "role": "",
+      "name": "",
+      "role": "Anestesioloog",
       "short": "5284457",
       "phone": "-",
       "cabinet": "",
@@ -2138,8 +2156,8 @@
     },
     {
       "id": 239,
-      "name": "Kardioloog Natalja Vakulina (KSM)",
-      "role": "",
+      "name": "Natalja Vakulina (KSM)",
+      "role": "Kardioloog",
       "short": "229",
       "phone": "35 71 829",
       "cabinet": "kab. 124",
@@ -2156,11 +2174,11 @@
     },
     {
       "id": 241,
-      "name": "Onkoloog - ginekoloog ., 2 korrus",
+      "name": "Onkoloog - ginekoloog .",
       "role": "",
       "short": "888",
       "phone": "35 70 888",
-      "cabinet": "kab. 220",
+      "cabinet": "kab. 220, 2 korrus",
       "department": "Onkohematoloogia keskus (TÜK) Haigla 1"
     },
     {
@@ -2174,11 +2192,11 @@
     },
     {
       "id": 243,
-      "name": "Onkoloogid , 2 korrus",
+      "name": "Onkoloogid",
       "role": "",
       "short": "723",
       "phone": "35 71 723",
-      "cabinet": "kab. 221",
+      "cabinet": "kab. 221, 2 korrus",
       "department": "Onkohematoloogia keskus (TÜK) Haigla 1"
     },
     {
@@ -2228,11 +2246,11 @@
     },
     {
       "id": 249,
-      "name": "Dialüüs, 6 korrus RENALIS OÜ",
+      "name": "Dialüüs, RENALIS OÜ",
       "role": "",
       "short": "",
       "phone": "3592199",
-      "cabinet": "",
+      "cabinet": "6 korrus",
       "department": "Onkohematoloogia keskus (TÜK) Haigla 1"
     },
     {
@@ -2273,6 +2291,41 @@
     }
   ],
   "history": [
+    {
+      "user": "admin",
+      "action": "Muutis töötaja ID №136 (\"Ambulatoorsed ortopeedid: Vladimir Tarahtin, Anatoli Kogan, Evgenii Tcarkov,Sergei Shestakov\") / Изменил сотрудника ID №136 (\"Ambulatoorsed ortopeedid: Vladimir Tarahtin, Anatoli Kogan, Evgenii Tcarkov,Sergei Shestakov\")",
+      "time": "18.11.2026, 10:00:03"
+    },
+    {
+      "user": "admin",
+      "action": "Impordis uue Exceli faili (253 kontakti) / Импортировал Excel (253 конт.)",
+      "time": "18.11.2026, 09:58:40"
+    },
+    {
+      "user": "admin",
+      "action": "Kustutas kõik kontaktid baasist / Удалил все контакты",
+      "time": "18.11.2026, 09:58:35"
+    },
+    {
+      "user": "admin",
+      "action": "Impordis uue Exceli faili (253 kontakti) / Импортировал Excel (253 конт.)",
+      "time": "18.11.2026, 09:55:14"
+    },
+    {
+      "user": "admin",
+      "action": "Kustutas kõik kontaktid baasist / Удалил все контакты",
+      "time": "18.11.2026, 09:55:05"
+    },
+    {
+      "user": "admin",
+      "action": "Impordis uue Exceli faili (253 kontakti) / Импортировал Excel (253 конт.)",
+      "time": "18.11.2026, 09:40:15"
+    },
+    {
+      "user": "admin",
+      "action": "Kustutas kõik kontaktid baasist / Удалил все контакты",
+      "time": "18.11.2026, 09:39:28"
+    },
     {
       "user": "admin",
       "action": "Kustutas töötaja ID №2 (\"Registratuur  (1 korrus) (469)\") / Удалил сотрудника ID №2 (\"Registratuur  (1 korrus) (469)\")",
