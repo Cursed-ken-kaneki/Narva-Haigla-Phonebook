@@ -52,7 +52,7 @@ _login_lock = threading.Lock()
 def _default_data():
     return {
         'users': [{'username': 'admin', 'role': 'admin',
-                   'pass': generate_password_hash('admin123')}],
+                   'pass': generate_password_hash(os.environ.get('PHONEBOOK_ADMIN_PASSWORD') or 'admin123')}],
         'contacts': [],
         'history': [],
     }

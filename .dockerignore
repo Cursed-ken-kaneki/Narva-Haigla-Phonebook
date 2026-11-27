@@ -1,0 +1,9 @@
+.git
+.claude
+.env*
+data
+__pycache__
+*.pyc
+*.log
+test*
+_scan.py

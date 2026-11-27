@@ -1,11 +1,16 @@
-version: '3.8'
-
 services:
   phonebook:
     build: .
-    container_name: phonebook-app
-#    ports:
-#       - "8085:8080"
+    expose:
+      - "8080"
+    environment:
+      PORT: "8080"
+      PHONEBOOK_SECRET_KEY: ${PHONEBOOK_SECRET_KEY:?Set PHONEBOOK_SECRET_KEY in Coolify}
+      PHONEBOOK_ADMIN_PASSWORD: ${PHONEBOOK_ADMIN_PASSWORD:?Set initial admin password in Coolify}
+      PHONEBOOK_COOKIE_SECURE: ${PHONEBOOK_COOKIE_SECURE:-1}
     volumes:
-      - ./data:/app/data
-    restart: always
+      - phonebook-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  phonebook-data:
