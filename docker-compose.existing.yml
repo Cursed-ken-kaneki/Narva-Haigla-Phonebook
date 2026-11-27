@@ -1,0 +1,36 @@
+services:
+  prepare-data:
+    image: python:3.11-slim
+    user: "0:0"
+    volumes:
+      - ${PHONEBOOK_DATA_DIR:?Set existing data directory in Coolify}:/app/data
+    command:
+      - python
+      - -c
+      - |
+        import os, pathlib, shutil, datetime
+        root = pathlib.Path('/app/data')
+        db = root / 'db.json'
+        if db.exists():
+            shutil.copy2(db, root / ('db.json.backup-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%f')))
+        for entry in [root, *root.iterdir()]:
+            if not entry.is_symlink():
+                os.chown(entry, 10001, 10001)
+    restart: "no"
+  phonebook:
+    build: .
+    depends_on:
+      prepare-data:
+        condition: service_completed_successfully
+    expose:
+      - "8080"
+    ports:
+      - "8085:8080"
+    environment:
+      PORT: "8080"
+      PHONEBOOK_SECRET_KEY: ${PHONEBOOK_SECRET_KEY:?Set PHONEBOOK_SECRET_KEY in Coolify}
+      PHONEBOOK_ADMIN_PASSWORD: ${PHONEBOOK_ADMIN_PASSWORD:?Set initial admin password in Coolify}
+      PHONEBOOK_COOKIE_SECURE: "0"
+    volumes:
+      - ${PHONEBOOK_DATA_DIR:?Set existing data directory in Coolify}:/app/data
+    restart: unless-stopped
