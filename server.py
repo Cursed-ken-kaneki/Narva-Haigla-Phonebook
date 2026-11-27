@@ -450,7 +450,7 @@ def _start_server():
     import sys
 
     debug = os.environ.get('PHONEBOOK_DEBUG', '') == '1'
-    port = int(os.environ.get('PORT', 80))
+    port = int(os.environ.get('PORT', 8080))
 
     # If the chosen port is busy — silently fall back to 8080
     if not _port_free(port) and port != 8080:
