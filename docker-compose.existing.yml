@@ -3,7 +3,7 @@ services:
     image: python:3.11-slim
     user: "0:0"
     volumes:
-      - ${PHONEBOOK_DATA_DIR:?Set existing data directory in Coolify}:/app/data
+      - ./data:/app/data
     command:
       - python
       - -c
@@ -32,5 +32,5 @@ services:
       PHONEBOOK_ADMIN_PASSWORD: ${PHONEBOOK_ADMIN_PASSWORD:?Set initial admin password in Coolify}
       PHONEBOOK_COOKIE_SECURE: "0"
     volumes:
-      - ${PHONEBOOK_DATA_DIR:?Set existing data directory in Coolify}:/app/data
+      - ./data:/app/data
     restart: unless-stopped
